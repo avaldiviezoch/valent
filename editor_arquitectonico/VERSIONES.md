@@ -66,3 +66,7 @@ Detección y resolución asistida de divergencias, separación transaccional de 
 
 ### V3.2.5 DEV — Historial remoto (no publicada)
 Consulta paginada, descarga JSON y recuperación independiente de revisiones de Supabase. Validación de propietario y JSON, conservación del original y cierre ante pérdida de sesión. Pruebas simuladas aprobadas; QA real pendiente.
+
+## V3.3 DEV — Estudio y biblioteca · 2026-12-03 (no publicado en producción)
+Base DEV V3.2.6 4a394d9; rama editor/redisenio-estudio. Portada editorial con GLB original diferido, autenticación existente integrada, biblioteca con miniaturas geométricas/cache, búsqueda, orden, cuadrícula/lista, menús, papelera y revisiones. Estudio más compacto con grupos, estado y datos del proyecto en inspector. Hash compatible con Pages, flush antes de salir y reentrada explícita a studio. Sin proyecto inicial artificial en una DB nueva, sin eliminar vacíos preexistentes. Núcleo geométrico, IndexedDB esquema 1 y contratos JSON intactos. Three 0.187.0/esbuild 0.28.2 fijados con licencias; aplicación sigue sin build obligatorio, build solo de recurso 3D.
+Pruebas locales/Node/exports y capturas de cinco tamaños realizadas; nube real completa y offline continúan pendientes. No sustituye estable ni afirma QA de cuentas/dispositivos.

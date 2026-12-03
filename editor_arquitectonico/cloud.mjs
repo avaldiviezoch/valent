@@ -257,5 +257,5 @@ export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProje
  dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
  dialog.addEventListener('close',()=>{$('cloudPassword').value='';});
  render();
- return {open(){if(!dialog.open)dialog.showModal();render();},requestSync,sync,restore,showHistory,refreshTrash:async()=>{if(!user||stopping)return;if(inflight)await inflight;await sync(false);}};
+ return {state:()=>({owner:user?.id||null,conflicts:conflictRows.map(entry=>entry.local.id)}),open(){if(!dialog.open)dialog.showModal();render();},requestSync,sync,restore,showHistory,refreshTrash:async()=>{if(!user||stopping)return;if(inflight)await inflight;await sync(false);}};
 }
