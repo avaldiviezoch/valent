@@ -37,7 +37,7 @@ export function mountCloud({getSnapshot,restoreCopy}){
  }
  async function refresh(){
   const u=await confirmedUser();
-  const {data,error}=await client.from('arch_projects').select('id,data->>name,revision,updated_at').eq('owner_id',u.id).eq('deleted',false).order('updated_at',{ascending:false}).limit(100);
+  const {data,error}=await client.from('arch_projects').select('id,name:data->>name,revision,updated_at').eq('owner_id',u.id).eq('deleted',false).order('updated_at',{ascending:false}).limit(100);
   if(error)throw Error('No se pudo consultar tus respaldos. Los planos locales no se modificaron.');
   list.replaceChildren();
   if(!data.length){list.textContent='Todavía no tienes respaldos en la nube.';return;}
