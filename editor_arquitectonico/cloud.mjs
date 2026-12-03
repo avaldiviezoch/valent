@@ -6,10 +6,9 @@ const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm';
 function canonical(value){if(Array.isArray(value))return value.map(canonical);if(value&&typeof value==="object")return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])]));return value;}
 function sameJSON(a,b){return JSON.stringify(canonical(a))===JSON.stringify(canonical(b));}
 async function verifiedBackup(client,owner,id,payload){
- const result=await client.from('arch_projects').insert({id,data:payload});
- if(result.error)throw Error('No se confirmó el envío. Actualiza la lista antes de reintentar; el plano local permanece intacto.');
+ let result;try{result=await client.from('arch_projects').insert({id,data:payload});}catch{result={error:true};}
  const read=await client.from('arch_projects').select('id,owner_id,revision,data,deleted').eq('id',id).eq('owner_id',owner).single();
- if(read.error||!read.data||read.data.id!==id||read.data.owner_id!==owner||read.data.revision!==1||read.data.deleted||!sameJSON(read.data.data,payload))throw Error('El envío no pudo verificarse. Revisa la lista de respaldos; no se modificó tu plano local.');
+ if(read.error||!read.data||read.data.id!==id||read.data.owner_id!==owner||read.data.revision!==1||read.data.deleted||!sameJSON(read.data.data,payload))throw Error(result.error?'No se confirmó el envío. Actualiza la lista antes de reintentar; el plano local permanece intacto.':'El envío no pudo verificarse. Revisa la lista de respaldos; no se modificó tu plano local.');
  return read.data;
 }
 export {sameJSON,verifiedBackup};
@@ -41,6 +40,7 @@ export function mountCloud({getSnapshot,restoreCopy}){
   if(error)throw Error('No se pudo consultar tus respaldos. Los planos locales no se modificaron.');
   list.replaceChildren();
   if(!data.length){list.textContent='Todavía no tienes respaldos en la nube.';return;}
+  if(data.length===100){const hint=document.createElement('p');hint.textContent='Se muestran los 100 respaldos más recientes.';list.append(hint);}
   for(const r of data){
    const row=document.createElement('div');row.className='projectRow';
    const desc=document.createElement('div');desc.className='desc';const title=document.createElement('strong');title.textContent=r.name||'Plano';const small=document.createElement('small');small.textContent='Revisión '+r.revision+' · '+new Date(r.updated_at).toLocaleString('es-PE');desc.append(title,small);
