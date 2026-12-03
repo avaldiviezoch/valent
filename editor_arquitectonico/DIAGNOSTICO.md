@@ -1,0 +1,60 @@
+# Diagnóstico técnico de recuperación — 2026-12-03
+
+## Alcance y arquitectura
+
+Se leyó íntegramente el HTML original (15 988 bytes). Se conserva sin modificaciones. Documento único con HTML, CSS y JavaScript, sin bibliotecas, red externa ni backend. SVG nativo con capas de cuadrícula, dibujo y previsualización. Estado en arrays de muros, puertas, pisos y etiquetas; selección y vista independientes. Cada modificación captura una instantánea JSON para deshacer. No existe un repositorio Git en la carpeta original: la integración se hace en una copia del repositorio Valent existente.
+
+El repositorio contiene otras aplicaciones y recursos en raíz, assets/, familia/ e islas/. No se modifican. Se revisaron las ramas remotas: main y ramas de otras aplicaciones, sin rama del editor. Pages ya sirve la raíz y tiene ejecuciones exitosas del workflow dinámico `pages build and deployment`, rama main, sin workflow local ni CNAME. El endpoint administrativo de Pages devuelve 404 sin autenticación; no se interpreta como Pages desactivado. Se conserva su configuración existente.
+
+## Dibujo, coordenadas y eventos
+
+El viewBox usa metros. `pos()` invierte getScreenCTM para convertir coordenadas de pantalla a mundo; preserva la proporción SVG. `snap()` redondea a pasos de 0.01, 0.05, 0.10 o 0.25 m. `magnet()` atrae a extremos en un radio fijo de 0.12 m. `end()` restringe cada tramo al eje dominante y admite longitud exacta. Dibujo continuo; Cerrar contorno añade hasta dos segmentos ortogonales. Las puertas se proyectan sobre un muro a menos de 0.35 m y cortan visualmente su trazo, con validación de anchura y solapamiento.
+
+`findFace()` construye un grafo de segmentos subdivididos por extremos e intersecciones ortogonales; recorre semiaristas, calcula área orientada y elige la cara positiva más pequeña que contiene el clic. Esa área se usa internamente, pero no se muestra ni se persiste como superficie. Pisos guardan una copia independiente del polígono.
+
+Pointerdown crea/selecciona; pointermove actualiza coordenadas, previsualiza y desplaza vista. Captura de puntero para pan; pointerup/pointercancel lo terminan. Rueda hace zoom alrededor del cursor. Escape cancela el tramo, Delete elimina y Ctrl+Z deshace fuera de campos de edición.
+
+## Formato JSON V2 y compatibilidad
+
+Raíz: `{version:2, units:"m", walls:[], doors:[], floors:[], labels:[]}`. Se conservan propiedades adicionales de raíz mediante `extras`, también al deshacer y volver a guardar. Se admiten floors/labels omitidos. No se dispone de un archivo histórico externo: compatibilidad comprobada con el JSON generado por esta V2, no con un corpus de planos antiguos.
+
+- Muro: `{id,x1,y1,x2,y2,thick}`, coordenadas y grosor en metros.
+- Puerta: `{id,wall,t,width,swing,hinge}`, referencia por id, distancia t desde el inicio del muro.
+- Piso: `{id,points:[{x,y}],color}`.
+- Etiqueta: `{id,x,y,text,size,color,halo}`.
+
+No se guardan vista, selección, historial ni opciones de herramientas. La exportación SVG elimina cuadrícula/previsualización, calcula límites del dibujo y usa 100 píxeles por metro; esto no garantiza una escala física de impresión.
+
+## Verificación real en navegador
+
+Prueba local sobre el original con el navegador integrado, escritorio 1280×720:
+
+- Carga y cuadrícula visibles, sin errores de consola durante la secuencia.
+- Cadena de muros: dos segmentos de 4 m y cierre que completa cuatro muros de 4 m.
+- Piso dentro del recinto cerrado; puerta de 0.70 m con hueco y arco; etiqueta `Ambiente prueba` con halo.
+- Selección de muro y Aplicar grosor 0.20 m; eliminarlo y deshacer recupera muro y geometría.
+- Zoom +, Zoom −, desplazamiento por arrastre y Centrar ejecutados.
+- Guardar JSON y Exportar SVG producen descargas reales `plano.json` y `plano.svg`.
+- Nuevo confirmado vacía el plano; Abrir JSON con el archivo descargado recupera cuatro muros, puerta, piso y etiqueta. El JSON inspeccionado conserva el grosor editado y muestra la aritmética de coma flotante esperada.
+
+Funciones adicionales identificadas en código, no ensayadas exhaustivamente: todas las combinaciones de bisagra/apertura, rechazo de puertas solapadas, colores y edición de texto/piso, rueda, atajos, extremos magnéticos y cada tamaño de cuadrícula. No se presenta una revisión estática como prueba interactiva.
+
+## Errores y limitaciones pendientes (sin corregir en Fase 0)
+
+- Importación solo valida arrays: no comprueba números finitos, ids únicos, referencias de puertas, unidades, dimensiones ni versión soportada. Datos mal formados pueden romper render y dejar estado parcialmente sustituido.
+- Solo muros horizontales/verticales; sin mover nodos, rotar, duplicar ni modificar longitud de muros existentes.
+- Sin rehacer, autoguardado, recuperación de sesión, capas, ventanas, mobiliario, instalaciones, PNG, PDF ni DXF.
+- `chainStart` no se limpia en todos los cambios de modo/Escape/restore; Cerrar contorno puede usar un origen previo después de una restauración durante una cadena.
+- El snap a extremos ocurre antes de imponer ortogonalidad; puede perder la coincidencia del segundo eje. Radio de atracción fijo en metros, no en píxeles.
+- Cálculo de caras con bucles cuadráticos e intersecciones candidatas incluso fuera de los segmentos; no está preparado para diagonales arbitrarias.
+- Pisos no se recalculan al borrar muros; se permiten pisos duplicados y muros solapados.
+- El arco de puerta usa el sentido de swing sin considerar el cambio de bisagra; revisar barrido en todas las orientaciones antes de V3.
+- Centrar solo usa muros: omite pisos y etiquetas alejados o planos sin muros.
+- Sin límites de zoom ni historial; se reconstruye todo el SVG en cada render/pointermove.
+- Tamaño del lienzo basado en una altura fija de cabecera, con limitaciones al envolver botones y en pantallas pequeñas; el panel requiere scroll.
+- Cotas automáticas son etiquetas simples sin líneas de cota, área/perímetro visible ni escala gráfica; sin escala física de impresión.
+- Posibles números como 5.050000000000001 en JSON por coma flotante; no redondear destructivamente planos antiguos.
+
+## Propuesta V3 (no iniciada)
+
+Mantener SVG: ya permite precisión vectorial, selección y exportación directa sin dependencias. No hay mediciones que justifiquen Canvas/Konva/Fabric/Pixi. Separar geometría pura, modelo, historial de comandos y render/UI de forma incremental. Incorporar validación transaccional y esquema versionado con adaptador V2, conservando campos desconocidos. Definir política de tolerancias y pruebas de puertas/caras antes de extender el motor. Luego ejecutar Fase 1, con referencias de interfaz investigadas y pruebas de regresión; continuar las otras fases de una en una. Reservar Three.js y alturas para V4 con geometría compartida.
