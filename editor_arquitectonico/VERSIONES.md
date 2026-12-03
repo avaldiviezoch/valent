@@ -57,3 +57,6 @@ Acceso por correo y contraseña, copias remotas manuales y recuperación como pr
 
 ### V3.2.2 DEV — sincronización automática solicitada (no publicada)
 Usuario confirmó inicio de sesión en navegador local y pidió guardar todos los proyectos automáticamente. Se sustituye modal de respaldo manual por cuenta en cabecera, estado de nube, UUID estable, asociación de propietario y revisiones local/remota, actualización condicionada, importación de proyectos remotos y reintentos. Sin migrar IndexedDB ni cambiar modelo geométrico. Pendiente QA real y resolución asistida de conflictos. PR #29 permanece en borrador.
+
+### V3.2.3 DEV — Sesión persistente opcional (no publicada)
+Añadida opción recordar sesión, restauración tras inicio local, verificación de identidad y cierre de sesión por dispositivo. INSERT remoto con propietario explícito y RLS existente; permiso limitado de columna. Sin cambio de modelo, esquema IndexedDB ni rediseño. Usuario solicitó dejar interfaz nueva para después. Pruebas simuladas y SQL aprobadas; navegador, desconexión y publicación pendientes.
