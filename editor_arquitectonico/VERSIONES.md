@@ -10,6 +10,8 @@
 - Se conserva el mecanismo existente de GitHub Pages (workflow dinámico de Pages sobre main), sin tocar la raíz ni otras aplicaciones.
 - Se incorporan reglas permanentes y diagnóstico con resultados de pruebas.
 - Punto de restauración: rama `V02_ORIGINAL`, creada sobre el commit de publicación original.
+- Commit original: `abd1f6c6d569a370cb429b1f006236cac29f937f`; Pages ejecución `47134649515` completada correctamente. URL verificada: https://avaldiviezoch.github.io/valent/editor_arquitectonico/
+- La documentación posterior de verificación no modifica el HTML ni adelanta fases.
 
 ### Restaurar únicamente este aplicativo
 

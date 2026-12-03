@@ -58,3 +58,15 @@ Funciones adicionales identificadas en código, no ensayadas exhaustivamente: to
 ## Propuesta V3 (no iniciada)
 
 Mantener SVG: ya permite precisión vectorial, selección y exportación directa sin dependencias. No hay mediciones que justifiquen Canvas/Konva/Fabric/Pixi. Separar geometría pura, modelo, historial de comandos y render/UI de forma incremental. Incorporar validación transaccional y esquema versionado con adaptador V2, conservando campos desconocidos. Definir política de tolerancias y pruebas de puertas/caras antes de extender el motor. Luego ejecutar Fase 1, con referencias de interfaz investigadas y pruebas de regresión; continuar las otras fases de una en una. Reservar Three.js y alturas para V4 con geometría compartida.
+
+## Evidencia final de publicación
+
+- URL estable: https://avaldiviezoch.github.io/valent/editor_arquitectonico/
+- Commit de publicación: `abd1f6c6d569a370cb429b1f006236cac29f937f`.
+- Rama de restauración `V02_ORIGINAL` apunta a ese commit.
+- Ejecución Pages `47134649515`: completed/success, con build y deploy correctos.
+- Descargas HTTP de la URL principal del editor y de `editor_plano_v2.html`: SHA-256 idéntico al original (`939e938a81e3e888a6958945242aa688c3bd766ff184dcba7861f2b101b316a3`). La raíz de Valent sigue respondiendo HTTP 200.
+- Prueba adicional local: muro de longitud exacta 2.35 m, cancelación con Escape y deshacer con Ctrl+Z comprobados.
+- Prueba pública: interfaz V2 cargada, muro de longitud exacta 3.00 m dibujado y cancelación de cadena con Escape, sin errores de consola.
+- Comparación Git respecto de `3121f00a9b93fdce1d87a681690ffa670d468cf3`: únicamente cinco archivos añadidos en `editor_arquitectonico/`; ningún archivo preexistente modificado.
+- En Windows, core.autocrlf puede cambiar saltos de línea de una copia de trabajo: para comprobar el respaldo con exactitud, usar el archivo publicado o los bytes del blob Git, sin normalizarlos mediante redirecciones de texto.
