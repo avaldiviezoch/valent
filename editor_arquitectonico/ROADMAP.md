@@ -17,8 +17,10 @@ Autorizado 2026-12-03. Mantener V3.2 de producción y priorizar protección de p
 - [x] DB-001 Crear proyecto independiente en Supabase.
 - [x] DB-002 Crear tablas privadas, historial y RLS; pruebas SQL con rollback y analizador de seguridad sin alertas.
 - [ ] AUTH-001 Login correo/contraseña real confirmado por usuario; pendientes segunda cuenta, recuperación de contraseña y logout real.
-- [ ] DB-003 Sincronización automática y recuperación por cuenta programadas; pendiente prueba real de carga y recuperación de planos.
-- [ ] DB-004 Control de revisión, reintentos y papelera programados; pendientes QA IndexedDB/API, interfaz de conflictos divergentes e historial remoto.
+- [x] DB-003 Sincronización automática inicial, recuperación desde navegador independiente y actualización del mismo proyecto verificadas por usuario y SQL.
+- [ ] DB-004 Actualización de revisión e historial remoto verificados; pendientes QA IndexedDB, reconexión, papelera e interfaz de conflictos divergentes.
+- [ ] AUTH-002 Sesión persistente opcional y restauración verificada; siguiente bloque.
+- [ ] QA-OFFLINE-01 Prueba offline aplazada a solicitud del usuario por estar trabajando; recuperar al retomar.
 - [ ] QA-001 Pruebas API/navegador, recarga, dos cuentas/dispositivos, logout, pérdida de conexión y regresión local. Publicar únicamente tras validar.
 
 ## V3.3 — Edición avanzada (después de respaldo remoto)
@@ -42,4 +44,4 @@ Cada bloque tiene pruebas de regresión, QA exploratorio y registro. Si se detec
 | V5.0 | Colaboración y administración avanzada | Futuro, fuera del alcance personal actual |
 
 ## Control de avances
-VERSIONES.md es la bitácora, DIAGNOSTICO.md reúne evidencia y limitaciones. Actualizar estado de cada tarea después de verificación real. Un commit publicado no equivale a validación funcional. No crear versiones por correcciones documentales. No prometer fechas ni declarar características no probadas.
+BITACORA.md registra continuidad cronológica y tareas aplazadas; VERSIONES.md documenta versiones y DIAGNOSTICO.md reúne evidencia y limitaciones. Actualizar estado de cada tarea después de verificación real. Un commit publicado no equivale a validación funcional. No crear versiones por correcciones documentales. No prometer fechas ni declarar características no probadas.
