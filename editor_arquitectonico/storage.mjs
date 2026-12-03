@@ -17,7 +17,20 @@ export async function save(db,id,data,revision){
  const snap=tx.objectStore('snapshots');snap.put({key:id+':'+revision,project:id,...copy(old)});const all=snap.getAll();all.onsuccess=()=>{const mine=all.result.filter(x=>x.project===id).sort((a,b)=>b.revision-a.revision);mine.slice(12).forEach(x=>snap.delete(x.key));};s.put({...old,id,data:copy(data),revision:revision+1,updated:Date.now()});};
  try{await completion}catch(e){throw failure||e}changed(id);return revision+1;
 }
-export async function remove(db,id,deleted=true){const tx=db.transaction('projects','readwrite'),p=done(tx),s=tx.objectStore('projects'),r=s.get(id);r.onsuccess=()=>{if(r.result)s.put({...r.result,deleted,revision:r.result.revision+1});};await p;changed(id);}
+// A trash transition is a revision, never a physical deletion.
+export async function remove(db,id,deleted=true,expectedRevision=null){
+ if(typeof deleted!=='boolean')throw Error('Estado de papelera inválido.');
+ const result=await cloudRecord(db,id,(old,s,snap)=>{
+  if(!old||cloudOwner&&old.cloudOwner&&old.cloudOwner!==cloudOwner)throw Error('Proyecto no disponible.');
+  if(expectedRevision!==null&&old.revision!==expectedRevision)throw Error('El proyecto cambió. Actualiza la lista antes de continuar.');
+  if(!!old.deleted===deleted)return {record:old,changed:false};
+  snap.put({key:id+':'+old.revision,project:id,...copy(old)});
+  const all=snap.getAll();all.onsuccess=()=>all.result.filter(x=>x.project===id).sort((a,b)=>b.revision-a.revision).slice(12).forEach(x=>snap.delete(x.key));
+  const next={...old,deleted,revision:old.revision+1,updated:Date.now()};
+  s.put(next);return {record:next,changed:true};
+ });
+ if(result.changed)changed(id);return result.record;
+}
 export async function snapshots(db,id){return (await request(db.transaction('snapshots').objectStore('snapshots').getAll())).filter(s=>s.project===id).sort((a,b)=>b.revision-a.revision);}
 
 // Cloud metadata extends records without changing IndexedDB schema or keys.
