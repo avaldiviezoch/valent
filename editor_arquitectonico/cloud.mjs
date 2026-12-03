@@ -8,7 +8,7 @@ function sameJSON(a,b){return JSON.stringify(canonical(a))===JSON.stringify(cano
 async function verifiedBackup(client,owner,id,payload){
  let result;try{result=await client.from('arch_projects').insert({id,data:payload});}catch{result={error:true};}
  const read=await client.from('arch_projects').select('id,owner_id,revision,data,deleted').eq('id',id).eq('owner_id',owner).single();
- if(read.error||!read.data||read.data.id!==id||read.data.owner_id!==owner||read.data.revision<1||read.data.deleted||!sameJSON(read.data.data,payload))throw Error(result.error?'No se confirmó el envío. Actualiza la lista antes de reintentar; el plano local permanece intacto.':'El envío no pudo verificarse. Revisa la lista de respaldos; no se modificó tu plano local.');
+ if(read.error||!read.data||read.data.id!==id||read.data.owner_id!==owner||read.data.revision!==1||read.data.deleted||!sameJSON(read.data.data,payload))throw Error(result.error?'No se confirmó el envío. Actualiza la lista antes de reintentar; el plano local permanece intacto.':'El envío no pudo verificarse. Revisa la lista de respaldos; no se modificó tu plano local.');
  return read.data;
 }
 export {sameJSON,verifiedBackup};
@@ -68,7 +68,6 @@ export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProje
   const rows=[...await local.list(false),...await local.list(true)];
   let conflicts=0,pending=0,errors=0;
   const report=()=>status(conflicts?'Nube: '+conflicts+' conflicto(s) · copias conservadas':errors||pending?'Nube pendiente · datos locales conservados':'Sincronizado');
-  const active=activeId();
   for(let row of rows){
    if(stopping||user?.id!==owner)return;
    if(row.cloudOwner&&row.cloudOwner!==owner||row.deleted&&!row.cloudOwner)continue;
@@ -81,12 +80,12 @@ export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProje
     if(decision==='skip')continue;
     if(decision==='conflict'){conflicts++;continue;}
     if(decision==='pull'){
-     if(row.id===active&&!allowActive){pending++;continue;}
+     if(row.id===activeId()&&!allowActive){pending++;continue;}
      const valid={...remote,data:validate(copy(remote.data))};
      if(!sameJSON(valid.data,remote.data)){conflicts++;continue;}
      const updated=await local.pull(valid,owner,row);
      if(!updated){pending++;continue;}
-     if(row.id===active)await applyActive(updated);
+     if(row.id===activeId()&&allowActive)await applyActive(updated);
      continue;
     }
     const payload=validate(copy(row.data));
@@ -94,7 +93,7 @@ export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProje
     let confirmed=remote;
     if(decision==='insert')confirmed=await verifiedBackup(client,owner,row.id,payload);
     if(decision==='push')confirmed=await verifiedUpdate(client,owner,row,remote);
-    if(!await local.ack(row.id,owner,row.revision,confirmed.revision))pending++;
+    const ack=await local.ack(row.id,owner,row.revision,confirmed.revision);if(!ack||ack.revision!==row.revision)pending++;
    }catch{errors++;}
   }
   for(const remote of byId.values()){
@@ -111,7 +110,7 @@ export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProje
  }
  function requestSync(){
   if(!user||stopping)return;
-  clearTimeout(timer);timer=setTimeout(()=>sync(),900);
+  status('Nube pendiente…');clearTimeout(timer);timer=setTimeout(async()=>{if(inflight)await inflight;await sync();},900);
  }
  function startPoll(){clearInterval(poll);poll=setInterval(()=>sync(),20000);window.addEventListener('online',requestSync);}
  function stopPoll(){clearTimeout(timer);clearInterval(poll);window.removeEventListener('online',requestSync);}
