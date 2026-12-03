@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {sameJSON,verifiedBackup,syncDecision,verifiedUpdate} from './cloud.mjs';
+import {sameJSON,verifiedBackup,syncDecision,verifiedUpdate,authOptions,hasRememberedSession,verifiedSession} from './cloud.mjs';
 
 const payload={version:3,units:'m',name:'QA',walls:[{id:'wall',x1:0,y1:0,x2:3.45,y2:0,thick:.15}],extra:{b:2,a:1}};
 const reordered={extra:{a:1,b:2},walls:payload.walls,name:'QA',units:'m',version:3};
@@ -7,7 +7,7 @@ assert(sameJSON(payload,reordered),'JSONB key order');
 assert(!sameJSON([1,2],[2,1]),'array order');
 const makeClient=(failure)=>({from(table){
  assert(table==='arch_projects','table');
- return {async insert(row){assert(row.id==='id'&&sameJSON(row.data,payload),'payload');return {error:['insert','ambiguous'].includes(failure)?{}:null};},
+ return {async insert(row){assert(row.id==='id'&&row.owner_id==='owner'&&sameJSON(row.data,payload),'payload');return {error:['insert','ambiguous'].includes(failure)?{}:null};},
  select(){const filters={};return {eq(k,v){filters[k]=v;return this;},async single(){assert(filters.id==='id'&&filters.owner_id==='owner','owner filter');return {error:['read','insert'].includes(failure)?{}:null,data:{id:failure==='id'?'wrong':'id',owner_id:failure==='owner'?'wrong':'owner',revision:failure==='revision'?2:1,deleted:failure==='deleted',data:failure==='payload'?{}:reordered}};}};}};
 }});
 assert((await verifiedBackup(makeClient(), 'owner','id',payload)).revision===1,'verified');
@@ -29,3 +29,20 @@ assert.equal((await verifiedUpdate(mockUpdate('ok'),'owner',edited,remote)).revi
 assert.equal((await verifiedUpdate(mockUpdate('ambiguous'),'owner',edited,remote)).revision,5);
 await assert.rejects(verifiedUpdate(mockUpdate('conflict'),'owner',edited,remote),/Conflicto/);
 console.log('cloud sync decisions and compare-and-swap mocks OK');
+
+assert.equal(authOptions(false).persistSession,false);
+assert.equal(authOptions(true).persistSession,true);
+assert(authOptions(false).storageKey!==authOptions(true).storageKey);
+assert.equal(authOptions(true).detectSessionInUrl,false);
+assert.equal(hasRememberedSession({getItem:k=>k===authOptions(true).storageKey?'saved-session':null}),true);
+assert.equal(hasRememberedSession({getItem:()=>null}),false);
+assert.equal(hasRememberedSession({getItem:()=>{throw Error('blocked');}}),false);
+const authUser={id:'owner',is_anonymous:false};
+const authMock=(user,error=null)=>({auth:{async getUser(){return {data:{user},error};}}});
+assert.equal((await verifiedSession(authMock(authUser),'owner')).id,'owner');
+assert.equal((await verifiedSession(authMock(authUser))).id,'owner');
+await assert.rejects(verifiedSession(authMock(authUser),'other'),/Sesión no verificada/);
+await assert.rejects(verifiedSession(authMock({id:'owner',is_anonymous:true})),/Sesión no verificada/);
+await assert.rejects(verifiedSession(authMock(null)),/Sesión no verificada/);
+await assert.rejects(verifiedSession(authMock(authUser,{})),/Sesión no verificada/);
+console.log('auth options and verified session mocks OK');
