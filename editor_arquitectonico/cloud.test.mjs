@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {sameJSON,verifiedBackup,syncDecision,verifiedUpdate,authOptions,hasRememberedSession,verifiedSession} from './cloud.mjs';
+import {sameJSON,verifiedBackup,syncDecision,verifiedUpdate,authOptions,hasRememberedSession,verifiedSession,canPreserveConflict} from './cloud.mjs';
 
 const payload={version:3,units:'m',name:'QA',walls:[{id:'wall',x1:0,y1:0,x2:3.45,y2:0,thick:.15}],extra:{b:2,a:1}};
 const reordered={extra:{a:1,b:2},walls:payload.walls,name:'QA',units:'m',version:3};
@@ -46,3 +46,14 @@ await assert.rejects(verifiedSession(authMock({id:'owner',is_anonymous:true})),/
 await assert.rejects(verifiedSession(authMock(null)),/Sesión no verificada/);
 await assert.rejects(verifiedSession(authMock(authUser,{})),/Sesión no verificada/);
 console.log('auth options and verified session mocks OK');
+
+const conflictLocal={...edited,cloudOwner:'owner'};
+assert.equal(canPreserveConflict(conflictLocal,newer,'owner'),true);
+assert.equal(canPreserveConflict(conflictLocal,newer,'other'),false);
+assert.equal(canPreserveConflict(conflictLocal,{...newer,owner_id:'other'},'owner'),false);
+assert.equal(canPreserveConflict(conflictLocal,{...newer,id:'other'},'owner'),false);
+assert.equal(canPreserveConflict(conflictLocal,null,'owner'),false);
+assert.equal(canPreserveConflict(conflictLocal,remote,'owner'),false);
+assert.equal(canPreserveConflict(conflictLocal,{...newer,revision:0},'owner'),false);
+assert.equal(canPreserveConflict(conflictLocal,{...newer,deleted:true},'owner'),true);
+console.log('conflict eligibility OK');
