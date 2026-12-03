@@ -19,9 +19,9 @@ Desde una copia actualizada del repositorio, copiar los bytes de `editor_arquite
 
 Para recuperar también la documentación inicial: `git restore --source=V02_ORIGINAL -- editor_arquitectonico`. Revisar el diff y crear un commit antes de publicar. Esta operación sustituye cambios locales de ese directorio: guardarlos primero.
 
-## V03_EDITOR_ARQUITECTONICO — pendiente de autorización
+## V03_EDITOR_ARQUITECTONICO — funcional · 2026-12-03
 
-No implementada. Primero validar el despliegue V2 con el usuario. Propuesta: mantener SVG, separar modelo geométrico, comandos e interfaz; añadir esquema versionado con migración V2 y pruebas de compatibilidad. Comenzar solo por la Fase 1 de interfaz, tras investigar referencias y conservar las operaciones existentes.
+Fase 0 aprobada y nuevo alcance autorizado por el usuario. Interfaz CAD compacta; módulos geométricos, IndexedDB y UI; gestión local de proyectos y revisiones, validación/importación V2/V3, muros diagonales, aberturas, mobiliario, instalaciones, capas, cotas, áreas, historial y exportaciones. Detalles y pruebas en V3.md. Respaldo HTML V2 y rama V02_ORIGINAL intactos. No se modifica la base local durante el despliegue. La URL principal se conserva.
 
 ## V04_MODELADO_3D — futura
 
