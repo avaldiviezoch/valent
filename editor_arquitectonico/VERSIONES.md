@@ -51,3 +51,6 @@ Usuario autorizó almacenamiento Supabase independiente y cuenta recuperable, co
 ## V04_MODELADO_3D — futura
 
 No implementada. Evaluar Three.js con un modelo geométrico compartido y alturas explícitas. No crear una segunda fuente de verdad ni alterar el formato V2 sin migración.
+
+### Candidato de respaldo privado — rama DEV
+Acceso por correo y contraseña, copias remotas manuales y recuperación como proyecto local nuevo. Se verifica la copia mediante lectura y comparación estructural incluso ante una respuesta de envío ambigua. Pruebas simuladas y regresión geométrica ejecutadas; pendiente cuenta real, navegador y suite IndexedDB. PR #29 en borrador; V3.2 en producción.
