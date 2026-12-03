@@ -31,3 +31,6 @@ Antes de cualquier cambio leer [REGLAS_NO_NEGOCIABLES.md](REGLAS_NO_NEGOCIABLES.
 - El usuario autorizó sincronización automática de sus proyectos al iniciar sesión (2026-12-03). Informar en el formulario que los locales sin cuenta se vinculan; nunca subir proyectos asociados a otra cuenta ni borrarlos por iniciar/cerrar sesión.
 - Permisos RLS por propietario, claves públicas exclusivamente en frontend, sin contraseñas/secretos en Git. Control de revisión y conflictos; sin sobrescritura silenciosa.
 - Los estados de guardado local y remoto deben distinguirse. No afirmar sincronización o recuperación sin prueba real con dos cuentas/dispositivos. Consultar ARQUITECTURA.md y ROADMAP.md.
+
+## Rediseño integral autorizado — 2026-12-03
+El usuario autorizó REDESIGN en rama independiente basada en DEV, conservando datos y motor SVG. Portada → biblioteca → estudio; DESIGN.md y REFERENCIAS_DISENO.md fijan dirección. Three.js solo presentación, sin motor 3D de planos. No publicar estable sin pruebas críticas de persistencia remota; conservar QA offline aplazada y pendientes reales. No interpretar las restricciones históricas de V3.1/V3.2 como prohibición del rediseño ahora solicitado.
