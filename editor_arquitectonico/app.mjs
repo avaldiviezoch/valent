@@ -1,5 +1,5 @@
 import * as G from './core.mjs?v=3.2.0';
-import * as DB from './storage.mjs?v=3.2.2-dev';
+import * as DB from './storage.mjs?v=3.2.4-dev';
 const $=id=>document.getElementById(id),svg=$('canvas'),NS='http://www.w3.org/2000/svg';
 const L=G.library;
 let accountOwner=null,loadingId=null;
@@ -259,18 +259,22 @@ let cloudPanel,cloudPanelPromise;
 DB.onChange(()=>{cloudPanel?.requestSync();});
 async function ensureCloudPanel(){
  if(cloudPanel)return cloudPanel;
- if(!cloudPanelPromise)cloudPanelPromise=import('./cloud.mjs?v=3.2.3-dev').then(({mountCloud})=>cloudPanel=mountCloud({
+ if(!cloudPanelPromise)cloudPanelPromise=import('./cloud.mjs?v=3.2.4-dev').then(({mountCloud})=>cloudPanel=mountCloud({
   local:{
    list:trash=>{if(!db)throw Error('IndexedDB no disponible');return DB.list(db,trash);},
    claim:(id,owner)=>DB.claimCloud(db,id,owner),
    ack:(id,owner,revision,remoteRevision)=>DB.acknowledgeCloud(db,id,owner,revision,remoteRevision),
-   pull:(remote,owner,expected)=>DB.applyRemote(db,remote,owner,expected)
+   pull:(remote,owner,expected)=>DB.applyRemote(db,remote,owner,expected),
+   get:id=>DB.get(db,id),
+   preserve:(remote,owner,expected)=>DB.preserveConflict(db,remote,owner,expected)
   },
   prepareOwner:async owner=>{if(!owner){accountOwner=null;DB.setCloudOwner(null);if($('projectDialog').open)await projectRows();return;}await flush();if(!db||!record)throw Error('Primero recupera o exporta tu plano local.');accountOwner=owner;DB.setCloudOwner(owner);
    const current=await DB.get(db,record.id);
    if(owner&&current?.cloudOwner&&current.cloudOwner!==owner){const rows=await DB.list(db);const rec=rows[0]||await DB.create(db,G.blank());await loadRecord(rec.id);}
    if($('projectDialog').open)await projectRows();
   },
+  flushLocal:async()=>{await flush();if(dirty||failed)throw Error('Guarda una copia o exporta JSON antes de resolver.');},
+  openFork:async fork=>{await loadRecord(fork.id);},
   activeId:()=>loadingId||record?.id,
   applyActive:async updated=>{if(record?.id!==updated.id)return;await flush();if(updated.deleted){const rows=await DB.list(db);const rec=rows[0]||await DB.create(db,G.blank());await loadRecord(rec.id);}else await loadRecord(updated.id);},
   refreshProjects:async()=>{if($('projectDialog').open&&$('cloudDialog').open)await projectRows();}
