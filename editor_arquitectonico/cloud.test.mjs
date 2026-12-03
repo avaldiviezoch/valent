@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {sameJSON,verifiedBackup,syncDecision,verifiedUpdate,authOptions,hasRememberedSession,verifiedSession,canPreserveConflict} from './cloud.mjs';
+import {sameJSON,verifiedBackup,syncDecision,verifiedUpdate,authOptions,hasRememberedSession,verifiedSession,canPreserveConflict,historyPage,historySnapshot} from './cloud.mjs';
 
 const payload={version:3,units:'m',name:'QA',walls:[{id:'wall',x1:0,y1:0,x2:3.45,y2:0,thick:.15}],extra:{b:2,a:1}};
 const reordered={extra:{a:1,b:2},walls:payload.walls,name:'QA',units:'m',version:3};
@@ -57,3 +57,19 @@ assert.equal(canPreserveConflict(conflictLocal,remote,'owner'),false);
 assert.equal(canPreserveConflict(conflictLocal,{...newer,revision:0},'owner'),false);
 assert.equal(canPreserveConflict(conflictLocal,{...newer,deleted:true},'owner'),true);
 console.log('conflict eligibility OK');
+
+const historyRows=Array.from({length:51},(_,i)=>({project_id:'id',revision:51-i,deleted:false,saved_at:'2026-01-01',name:'QA'}));
+const historyClient=(failure)=>({from(table){
+ const filters={};const query={select(){return this;},eq(k,v){filters[k]=v;return this;},lt(k,v){assert.equal(k,'revision');filters.before=v;return this;},order(k,o){assert.equal(k,'revision');assert.equal(o.ascending,false);return this;},async limit(n){assert.equal(n,51);assert.equal(filters.project_id,'id');return {error:failure==='list'?{}:null,data:failure==='foreign-row'?[{project_id:'other',revision:1}]:historyRows.filter(r=>!filters.before||r.revision<filters.before)};},async maybeSingle(){assert.equal(table,'arch_projects');assert.equal(filters.owner_id,'owner');return {error:null,data:failure==='foreign-owner'?{...remote,owner_id:'other'}:{...remote,revision:51}};},async single(){assert.equal(table,'arch_project_versions');assert.equal(filters.project_id,'id');assert.equal(filters.revision,1);return {error:failure==='snapshot'?{}:null,data:{project_id:failure==='foreign-snapshot'?'other':'id',revision:failure==='wrong-revision'?2:1,data:historyPayload,deleted:false}};}};return query;
+}});
+const historyPayload={version:3,units:'m',name:'QA',walls:[],doors:[],windows:[],floors:[],labels:[],objects:[],dimensions:[],layers:{walls:true,doors:true,windows:true,floors:true,labels:true,objects:true,dimensions:true}};
+const hp=await historyPage(historyClient(),'owner','id');assert.equal(hp.rows.length,50);assert.equal(hp.more,true);assert.equal(hp.current,51);
+const hp2=await historyPage(historyClient(),'owner','id',2);assert.equal(hp2.rows.length,1);assert.equal(hp2.more,false);
+await assert.rejects(historyPage(historyClient('foreign-owner'),'owner','id'),/no disponible/);
+await assert.rejects(historyPage(historyClient('foreign-row'),'owner','id'),/verificar/);
+await assert.rejects(historyPage(historyClient('list'),'owner','id'),/verificar/);
+await assert.rejects(historySnapshot(historyClient('foreign-snapshot'),'owner','id',1),/verificar/);
+await assert.rejects(historySnapshot(historyClient('wrong-revision'),'owner','id',1),/verificar/);
+await assert.rejects(historySnapshot(historyClient('snapshot'),'owner','id',1),/verificar/);
+await assert.rejects(historySnapshot(historyClient(),'owner','id',0),/inválida/);
+console.log('remote history paging and identity checks OK');
