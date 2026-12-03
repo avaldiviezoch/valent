@@ -107,3 +107,6 @@ AUTH-002: 85 comprobaciones del módulo remoto con transporte y auth simulados c
 
 ## DB-005 QA V3.2.4 DEV
 93 comprobaciones de helpers del módulo remoto con cliente simulado superadas. Incluyen elegibilidad de conflictos, identidad, proyecto, revisión y exclusión de casos no divergentes. Se añadieron pruebas IndexedDB de copia independiente, conservación de snapshot, dueño incorrecto y revisión obsoleta; no ejecutadas en Node. Pendiente prueba end-to-end de dos dispositivos y reconexión. No afirmar resolución verificada en navegador ni publicar aún.
+
+## DB-006 QA V3.2.5 DEV
+153 comprobaciones acumuladas de funciones reales con transporte simulado, incluidas paginación, acceso ajeno, respuesta errónea y recuperación de payload validado por core. El arnés aislado usa clonación JSON para sustituir structuredClone en fixtures JSON; no modifica código de aplicación. SQL de catálogo confirma columnas y RLS de lectura por propietario, sin privilegios de escritura del cliente en historial. Pendiente prueba real: abrir historial de proyecto ficticio con dos revisiones, descargar JSON, recuperar copia y verificar nueva fila sin cambios al original, cambio de cuenta y paginación. npm test e IndexedDB completos no ejecutados.
