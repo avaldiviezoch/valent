@@ -15,3 +15,4 @@
 - Conservar SVG mientras no exista una justificación técnica y mediciones para migrarlo.
 - Evaluar 3D básico sin retrasar el editor 2D; mantener alturas en el modelo compartido. No mostrar una herramienta 3D hasta que funcione.
 - V3.1: cada muro finaliza al segundo clic; Dibujo continuo es opcional y empieza desactivado. Mantener edición directa de cotas, snap visible de 15 px, posiciones manuales persistentes y validación transaccional de uniones/aberturas. No añadir módulos funcionales, cloud ni 3D en este alcance.
+- V3.2: priorizar bandas de acotación comunes y próximas, con llamadas locales para tramos cortos; no alejar líneas completas para evitar textos. Separar arrastre del texto y de la línea, y respetar posiciones manuales antiguas. Resolver uniones mediante polígonos visuales sin cambiar ejes, espesores, ids ni aberturas. Revisar capturas reales, no declarar calidad visual únicamente por ausencia de colisiones.

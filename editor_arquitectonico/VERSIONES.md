@@ -32,6 +32,15 @@ Fase 0 aprobada y nuevo alcance autorizado por el usuario. Interfaz CAD compacta
 - Formato JSON sigue siendo versión 3, con metadatos opcionales de anotación. IndexedDB conserva nombre, versión 1 y almacenes; sin migración destructiva. Compatibilidad V2/V3 verificada.
 - Referencias de interacción: [RoomSketcher](https://help.roomsketcher.com/hc/en-us/articles/40701667887133-How-Can-I-Draw-Walls-with-Exact-Lengths-in-the-Browser), [SketchUp](https://help.sketchup.com/en/sketchup/introducing-drawing-basics-and-concepts) y [AutoCAD](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Architecture/files/GUID-304D9844-4B1C-4ACA-A2BF-9C50FBA015B5.htm). Sin rediseño ni módulos nuevos.
 
+### V3.2 — Cotas compactas y uniones arquitectónicas · 2026-12-03
+
+- Bandas comunes para muros colineales, independientes del sentido de dibujo; separación base de 16 px desde el borde y hasta dos niveles geométricos adicionales de 16 px. Las colisiones de texto se resuelven moviendo solo el texto, con desplazamiento adicional máximo de 60 px y llamadas locales horizontales para tramos cortos. Tipografía de 13 a 11 px. Nombres/anotaciones limitados a un entorno local de 48 px.
+- Penalización de distancia, obstáculos basados en polígonos reales y conservación de alternativas válidas para evitar saltos al seleccionar, hacer zoom o agregar muros separados. Las posiciones manuales anteriores conservan prioridad; no se les aplica el límite automático.
+- Arrastrar texto mueve únicamente su etiqueta; arrastrar línea mueve la banda. Metadatos opcionales `dimensionTextOffset`, `dimensionTextManual`, `dimensionTextHorizontal`, sin cambio del formato JSON versión 3 ni del esquema IndexedDB.
+- Muros dibujados como unión visual de polígonos de cuerpo y encuentros locales miter, con bisel limitado a cuatro semiespesores en ángulos agudos. Un solo relleno SVG evita costuras; puertas y ventanas se recortan después. Selección por ids independientes. No se altera la geometría métrica, las áreas ni los espesores; no se usan tapas redondas ni engrosamientos artificiales. Geometría visual cacheada hasta que cambian los ejes, espesores o aberturas.
+- Misma geometría y acotación en SVG, PNG y PDF. Sin módulos funcionales nuevos, servicios externos ni cambios de interfaz.
+- Referencias: [AutoCAD: ajuste de texto](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-17FAE4A5-34C7-4D87-BFC5-E3791C083E73.htm) y [Wall Cleanup](https://help.autodesk.com/cloudhelp/2020/ENU/AutoCAD-Architecture/files/GUID-A5F21978-FC03-4CFA-95F1-C027177A7A25.htm).
+
 ## V04_MODELADO_3D — futura
 
 No implementada. Evaluar Three.js con un modelo geométrico compartido y alturas explícitas. No crear una segunda fuente de verdad ni alterar el formato V2 sin migración.

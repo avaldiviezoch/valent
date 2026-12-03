@@ -35,3 +35,29 @@ const junction=G.blank();junction.walls=[wall('branch',0,0,2,0),wall('host',2,-2
 const movedT=G.resizeWall(junction,'branch',3);assert.equal(movedT.walls.length,3);assert.equal(movedT.walls.filter(w=>w.x1===3&&w.y1===0||w.x2===3&&w.y2===0).length,3);assert.notEqual(movedT.doors[0].wall,'host');assert.equal(movedT.doors[0].t,.5);
 const crossing=G.copy(junction);crossing.doors[0].t=1.8;crossing.doors[0].width=.4;assert.throws(()=>G.resizeWall(crossing,'branch',3),/atraviesa/);assert.equal(crossing.walls.length,2);
 console.log('PASS V3.1: uniones T interiores conservadas, aberturas reasignadas y cruces de abertura rechazados.');
+{
+
+
+const wall=(id,x1,y1,x2,y2,thick=.2)=>({id,x1,y1,x2,y2,thick});
+const has=(geo,p)=>geo.solids.some(ps=>G.inside(p,ps))&&!geo.cuts.some(ps=>G.inside(p,ps));
+const L=[wall('right',0,0,2,0),wall('down',0,0,0,2)],before=JSON.stringify(L),geo=G.wallGeometry(L);assert.equal(JSON.stringify(L),before);assert(has(geo,{x:-.05,y:-.05}));
+const T=G.wallGeometry([wall('host',-2,0,2,0),wall('branch',0,0,0,2)]);assert(has(T,{x:.05,y:.05}));assert(has(T,{x:-.05,y:-.05}));
+const cross=G.wallGeometry([wall('h',-2,0,2,0),wall('v',0,-2,0,2)]);assert(has(cross,{x:.05,y:-.05}));
+const diagonal=G.wallGeometry([wall('up',0,0,2,-2),wall('down',0,0,2,2)]);assert(has(diagonal,{x:-.09,y:0}));
+const mixed=G.wallGeometry([wall('thin',0,0,2,0,.2),wall('thick',0,0,0,2,.4)]);assert(has(mixed,{x:-.15,y:-.05}));
+const gap=G.wallGeometry([wall('a',-2,0,0,0),wall('b',.01,0,2,0)]);assert(!has(gap,{x:.005,y:0}));
+const opening=G.wallGeometry(L,[{wall:'right',t:0,width:.4}]);assert(!has(opening,{x:.05,y:.05}));assert(has(opening,{x:.6,y:0}));
+const acute=G.wallGeometry([wall('a',0,0,2,0),wall('b',0,0,2,.02)]);assert(acute.patches.every(ps=>ps.every(p=>Math.hypot(p.x,p.y)<=.40001)));
+assert(!G.boxHitsPolygon({x:0,y:1.5,w:.1,h:.1},G.wallGeometry([wall('d',0,0,2,2)]).solids[0]));
+const grouped=G.dimensionGroups([wall('a',0,0,0,3),wall('b',0,5,0,3),wall('c',.2,0,.2,3)]);assert.equal(grouped.length,2);assert.equal(grouped[0].walls.length,2);
+console.log('PASS V3.2: polígonos L/T/cruz/diagonales, espesores mixtos, huecos, separación real, miter limitado, obstáculos precisos y agrupación independiente de dirección.');
+
+}
+
+{
+ const legacy=G.blank();legacy.walls=[{id:'manual',x1:0,y1:0,x2:3,y2:0,thick:.15,dimensionOffset:-.8,dimensionShift:.2,annotationManual:true}];
+ assert.equal(G.validate(legacy).walls[0].dimensionOffset,-.8);
+ legacy.walls[0].dimensionTextOffset={x:.1,y:-.3};legacy.walls[0].dimensionTextManual=true;legacy.walls[0].dimensionTextHorizontal=false;
+ const reloaded=G.validate(JSON.parse(JSON.stringify(legacy)));assert.deepEqual(reloaded.walls[0].dimensionTextOffset,{x:.1,y:-.3});legacy.walls[0].dimensionTextOffset.x=NaN;assert.throws(()=>G.validate(legacy));
+ console.log('PASS V3.2: posiciones V3.1 conservadas y texto independiente persistente/validado.');
+}

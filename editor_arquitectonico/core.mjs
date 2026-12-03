@@ -74,8 +74,40 @@ export function validate(raw){
  for(const t of d.labels){point(t,'etiqueta');num(t.size,'tamaño de texto',.03,10);color(t.color,'etiqueta');if(typeof t.text!=='string'||t.text.length>2000)fail('texto');t.halo=!!t.halo;}
  for(const o of d.objects){point(o,'objeto');if(!library[o.kind])fail('tipo de objeto');num(o.width,'ancho',.05,100);num(o.depth,'fondo',.05,100);num(o.rotation,'rotación',-36000,36000);o.layer??=library[o.kind][3];if(!layerNames[o.layer])fail('capa');}
  for(const c of d.dimensions){['x1','y1','x2','y2'].forEach(k=>num(c[k],'cota.'+k));if(length(c)<.001)fail('cota de longitud cero');num(c.offset,'desfase cota',-100,100);}
- for(const k of groups)for(const o of d[k]){for(const prop of ['dimensionOffset','dimensionShift'])if(o[prop]!=null)num(o[prop],prop);if(o.labelOffset!=null)point(o.labelOffset,'desplazamiento de etiqueta');if(o.annotationManual!=null&&typeof o.annotationManual!=='boolean')fail('posición manual');}
+ for(const k of groups)for(const o of d[k]){for(const prop of ['dimensionOffset','dimensionShift'])if(o[prop]!=null)num(o[prop],prop);if(o.labelOffset!=null)point(o.labelOffset,'desplazamiento de etiqueta');if(o.dimensionTextOffset!=null)point(o.dimensionTextOffset,'desplazamiento de texto de cota');for(const prop of ['dimensionTextManual','dimensionTextHorizontal'])if(o[prop]!=null&&typeof o[prop]!=='boolean')fail(prop);if(o.annotationManual!=null&&typeof o.annotationManual!=='boolean')fail('posición manual');}
  d.layers={...blank().layers,...d.layers};for(const k of Object.keys(d.layers)){if(!layerNames[k]||typeof d.layers[k]!=='boolean')fail('capas');}
  d.name=typeof d.name==='string'&&d.name.trim()?d.name.trim().slice(0,150):'Plano importado';d.version=3;d.units='m';return d;
 }
 export function translate(o,k,dx,dy){if(['walls','dimensions'].includes(k)){o.x1+=dx;o.y1+=dy;o.x2+=dx;o.y2+=dy;}else if(k==='floors')o.points.forEach(p=>{p.x+=dx;p.y+=dy});else{o.x+=dx;o.y+=dy;}}
+// V3.2 — visual geometry only; the metric wall model is never rewritten here.
+export function wallGeometry(walls,openings=[]){
+ const solids=[],cuts=[],byWall=new Map(),joints=[],positive=ps=>signedArea(ps)<0?ps.reverse():ps;
+ const rect=(a,b,h)=>{const l=Math.hypot(b.x-a.x,b.y-a.y),nx=-(b.y-a.y)/l*h,ny=(b.x-a.x)/l*h;return positive([{x:a.x+nx,y:a.y+ny},{x:b.x+nx,y:b.y+ny},{x:b.x-nx,y:b.y-ny},{x:a.x-nx,y:a.y-ny}]);};
+ const addJoint=p=>{if(!joints.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<=EPS))joints.push({x:p.x,y:p.y});};
+ for(const w of walls){const l=length(w),ps=[],ops=openings.filter(o=>o.wall===w.id).sort((a,b)=>a.t-b.t);let cursor=0;
+  for(const o of [...ops,{t:l,width:0}]){if(o.t-cursor>EPS){const poly=rect(at(w,cursor),at(w,o.t),w.thick/2);solids.push(poly);ps.push(poly);}cursor=o.t+o.width;}
+  for(const o of ops)cuts.push(rect(at(w,o.t),at(w,o.t+o.width),w.thick/2+EPS));byWall.set(w.id,ps);addJoint({x:w.x1,y:w.y1});addJoint({x:w.x2,y:w.y2});
+ }
+ for(let i=0;i<walls.length;i++)for(let j=i+1;j<walls.length;j++){const p=intersection(walls[i],walls[j]);if(p)addJoint(p);}
+ const patches=[];
+ for(const p of joints){const rays=[];for(const w of walls){const n=project(p,w),l=length(w);if(n.dist>EPS)continue;const ux=(w.x2-w.x1)/l,uy=(w.y2-w.y1)/l,ops=openings.filter(o=>o.wall===w.id);
+  for(const sign of [-1,1]){let available=sign<0?n.t:l-n.t;if(available<=EPS)continue;
+   for(const o of ops){if(sign>0&&n.t>=o.t-EPS&&n.t<o.t+o.width-EPS||sign<0&&n.t>o.t+EPS&&n.t<=o.t+o.width+EPS){available=0;break;}if(sign>0&&o.t>n.t)available=Math.min(available,o.t-n.t);if(sign<0&&o.t+o.width<n.t)available=Math.min(available,n.t-o.t-o.width);}
+   if(available<=EPS)continue;const r={ux:ux*sign,uy:uy*sign,h:w.thick/2,available,owner:w.id};r.angle=Math.atan2(r.uy,r.ux);const old=rays.find(a=>Math.abs(a.ux*r.uy-a.uy*r.ux)<EPS&&a.ux*r.ux+a.uy*r.uy>0);if(old){if(r.h>old.h)old.owner=r.owner;old.h=Math.max(old.h,r.h);old.available=Math.max(old.available,r.available);}else rays.push(r);
+  }}
+  rays.sort((a,b)=>a.angle-b.angle);if(rays.length<2)continue;
+  for(let i=0;i<rays.length;i++){const a=rays[i],b=rays[(i+1)%rays.length],cross=a.ux*b.uy-a.uy*b.ux;if(Math.abs(cross)<EPS)continue;
+   const A={x:p.x-a.uy*a.h,y:p.y+a.ux*a.h},B={x:p.x+b.uy*b.h,y:p.y-b.ux*b.h},dx=B.x-A.x,dy=B.y-A.y,t=(dx*b.uy-dy*b.ux)/cross,M={x:A.x+a.ux*t,y:A.y+a.uy*t},limit=4*Math.max(a.h,b.h);
+   // A bevel replaces unbounded acute miters, never round caps or inflated walls.
+   const poly=positive(Math.hypot(M.x-p.x,M.y-p.y)<=limit?[{...p},A,M,B]:[{...p},A,B]);if(area(poly)>EPS*EPS){solids.push(poly);patches.push(poly);byWall.get(a.owner)?.push(poly);}
+  }
+ }
+ return {solids,cuts,byWall,patches};
+}
+export function boxHitsPolygon(box,ps){const minX=Math.min(...ps.map(p=>p.x)),maxX=Math.max(...ps.map(p=>p.x)),minY=Math.min(...ps.map(p=>p.y)),maxY=Math.max(...ps.map(p=>p.y));if(box.x>maxX||box.x+box.w<minX||box.y>maxY||box.y+box.h<minY)return false;
+ const qs=[{x:box.x,y:box.y},{x:box.x+box.w,y:box.y},{x:box.x+box.w,y:box.y+box.h},{x:box.x,y:box.y+box.h}];if(qs.some(p=>inside(p,ps))||ps.some(p=>p.x>=box.x&&p.x<=box.x+box.w&&p.y>=box.y&&p.y<=box.y+box.h))return true;
+ for(let i=0;i<ps.length;i++)for(let j=0;j<4;j++){const a=ps[i],b=ps[(i+1)%ps.length],c=qs[j],d=qs[(j+1)%4];if(intersection({x1:a.x,y1:a.y,x2:b.x,y2:b.y},{x1:c.x,y1:c.y,x2:d.x,y2:d.y}))return true;}return false;
+}
+export function dimensionGroups(walls){const groups=[];for(const w of walls){const l=length(w);let ux=(w.x2-w.x1)/l,uy=(w.y2-w.y1)/l;if(ux<-EPS||Math.abs(ux)<=EPS&&uy<0){ux=-ux;uy=-uy;}const nx=-uy,ny=ux,v=w.x1*nx+w.y1*ny;let g=groups.find(g=>Math.abs(g.ux*uy-g.uy*ux)<1e-6&&Math.abs(g.v-v)<1e-6);if(!g){g={ux,uy,nx,ny,v,half:0,walls:[]};groups.push(g);}g.walls.push(w);g.half=Math.max(g.half,w.thick/2);}
+ return groups;
+}

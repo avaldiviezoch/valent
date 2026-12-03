@@ -1,5 +1,19 @@
 # Diagnóstico técnico de recuperación — 2026-12-03
 
+## Verificación V3.2 — cotas
+
+Se reprodujo el perfil de 3.45, 0.20, 0.40, 2.70, 0.24 y 2.31 m, con puerta y ventana. Se añadieron casos con salientes de 0.10/0.15 m y direcciones invertidas. Se revisaron capturas reales del navegador a varios niveles de zoom: bandas compartidas en los tramos colineales, llamadas próximas, todos los valores presentes y auxiliares cortas (16 px en el perfil base). La inspección visual llevó a corregir textos verticales y una llamada de 0.10 m que inicialmente invadía un muro; no se consideró suficiente la simple ausencia de solapamientos entre textos.
+
+Se comprobó que mover texto mantiene las tres líneas principales de su banda dentro de tolerancia 1e-6 m; mover la línea cambia el nivel, sin cambiar coordenadas del muro. Agregar un muro separado dejó estables las posiciones de las etiquetas existentes. Edición directa 0.20 → 0.25 m, deshacer/rehacer, recarga y persistencia probados. El JSON descargado después de recargar conserva los campos independientes de texto y banda. Importaciones V2/V3/V3.1 y posición manual antigua verificadas. Sin modificación de storage.mjs ni de la versión/almacenes de IndexedDB.
+
+## Verificación V3.2 — uniones
+
+Pruebas puras y capturas de L, T, cruz, diagonales y espesores distintos. Se verificaron esquinas exteriores sin huecos, miter agudo limitado, abertura en un encuentro conservada, separación colineal real de 0.01 m sin fusionar y obstáculo diagonal evaluado por su polígono. La generación visual no modifica el modelo original. Se mantuvieron ids y selección independientes. El área del recinto V2 reabierto sigue siendo 16.00 m².
+
+Puerta y ventana seleccionadas, sus anchos editados y recuperados con deshacer. SVG, PNG y PDF descargados realmente; el SVG contiene el relleno conjunto y todas las cotas del perfil. PNG y PDF renderizado con Poppler inspeccionados visualmente: uniones continuas, huecos abiertos y llamadas compactas. Exportar mantuvo la composición del lienzo. Pruebas Node de geometría, compatibilidad e IndexedDB pasan. Sin errores de consola en los recorridos finales.
+
+Las capturas mencionadas por el usuario no estaban incluidas entre los archivos recibidos: el adjunto contenía solamente texto. Por ello se validó visualmente la geometría descrita y sus variantes, sin afirmar una comparación con imágenes no disponibles.
+
 ## Verificación V3.1 — 2026-12-03
 
 Pruebas Node: compatibilidad V2/V3 y extras, longitudes con coma/punto, edición de uniones, puertas/ventanas fuera de muro rechazadas sin mutación, histéresis y radio visual a tres escalas; pruebas IndexedDB y doce revisiones siguen pasando. No se cambió storage.mjs ni el esquema IndexedDB.
