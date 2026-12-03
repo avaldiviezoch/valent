@@ -60,3 +60,6 @@ Usuario confirmó inicio de sesión en navegador local y pidió guardar todos lo
 
 ### V3.2.3 DEV — Sesión persistente opcional (no publicada)
 Añadida opción recordar sesión, restauración tras inicio local, verificación de identidad y cierre de sesión por dispositivo. INSERT remoto con propietario explícito y RLS existente; permiso limitado de columna. Sin cambio de modelo, esquema IndexedDB ni rediseño. Usuario solicitó dejar interfaz nueva para después. Pruebas simuladas y SQL aprobadas; navegador, desconexión y publicación pendientes.
+
+### V3.2.4 DEV — resolución de conflictos (no publicada)
+Detección y resolución asistida de divergencias, separación transaccional de versión local y remota, preservación de historial, sin cambiar esquema IndexedDB ni diseño general. Pruebas simuladas superadas; QA real pendiente.
