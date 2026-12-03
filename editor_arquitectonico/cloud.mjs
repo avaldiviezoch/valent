@@ -28,6 +28,9 @@ async function newClient(remember){
  catch{throw Error('No se pudo conectar con el servicio de nube. Puedes seguir usando el editor local.');}
 }
 
+export function canPreserveConflict(local,remote,owner){
+ return !!(local&&remote&&local.id===remote.id&&local.cloudOwner===owner&&remote.owner_id===owner&&Number.isSafeInteger(remote.revision)&&remote.revision>=1&&syncDecision(local,remote)==='conflict');
+}
 export function syncDecision(local,remote){
  if(!local)return 'pull';
  if(!remote)return local.cloudRevision!=null?'conflict':local.deleted?'skip':'insert';
@@ -56,14 +59,56 @@ async function listRemote(client,owner){
   rows.push(...r.data);if(r.data.length<100)return rows;
  }
 }
-export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProjects}){
+export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProjects,flushLocal,openFork}){
  const $=id=>document.getElementById(id),dialog=$('cloudDialog'),form=$('cloudLogin'),message=$('cloudMessage');
  let client=null,user=null,busy=false,inflight=null,timer=null,poll=null,stopping=false,clientRemember=false,subscription=null;
+ let resolving=false,conflictRows=[];
  $('cloudRemember').checked=hasRememberedSession(browserStorage());
  function status(text){message.textContent=text;$('cloudState').textContent=text;}
+ function renderConflicts(){
+  const root=$('cloudConflicts');root.replaceChildren();root.hidden=!user||!conflictRows.length;
+  if(root.hidden)return;
+  const title=document.createElement('h3');title.textContent='Conflictos entre dispositivos';root.append(title);
+  const hint=document.createElement('p');hint.textContent='Tus cambios locales y la nube se conservan. Puedes separar ambas versiones en proyectos independientes.';root.append(hint);
+  for(const entry of conflictRows){
+   const row=document.createElement('div');row.className='projectRow';
+   const desc=document.createElement('div');desc.className='desc';
+   const name=document.createElement('strong');name.textContent=entry.local.data.name;
+   const detail=document.createElement('small');detail.textContent='Local: revisión '+entry.local.revision+(entry.local.deleted?' (papelera)':'')+' · Nube: '+(entry.remote?'revisión '+entry.remote.revision+(entry.remote.deleted?' (papelera)':''):'no disponible');
+   desc.append(name,detail);row.append(desc);
+   if(canPreserveConflict(entry.local,entry.remote,user.id)){
+    const b=document.createElement('button');b.type='button';b.textContent='Conservar ambas versiones';b.disabled=busy;
+    b.onclick=()=>run(()=>resolveConflict(entry));row.append(b);
+   }else{const note=document.createElement('small');note.textContent='No se puede verificar la otra versión. Exporta JSON; no se sobrescribirá.';row.append(note);}
+   root.append(row);
+  }
+ }
+ async function resolveConflict(entry){
+  if(!dialog.open)throw Error('Abre la cuenta para resolver el conflicto.');
+  if(!confirm('Se conservarán tus cambios como un proyecto nuevo y se recuperará la versión de la nube en el original. ¿Continuar?'))return;
+  resolving=true;
+  try{
+   if(inflight)await inflight;
+   await flushLocal();
+   const owner=(await confirmedUser()).id;
+   const current=await local.get(entry.local.id);
+   const remote=await readRemote(client,owner,entry.local.id);
+   if(!canPreserveConflict(current,remote,owner)||current.revision!==entry.local.revision||remote.revision!==entry.remote.revision)throw Error('Las versiones cambiaron. Actualiza la lista y vuelve a revisar el conflicto.');
+   const valid={...remote,data:validate(copy(remote.data))};
+   if(!sameJSON(valid.data,remote.data)||!sameJSON(validate(copy(current.data)),current.data))throw Error('No se puede validar el plano. Exporta el JSON local.');
+   if(stopping||user?.id!==owner)throw Error('Sesión finalizada.');
+   const result=await local.preserve(valid,owner,current);
+   if(!result)throw Error('El proyecto cambió durante la operación. No se sustituyó ningún plano.');
+   if(activeId()===current.id)await openFork(result.fork);
+   conflictRows=conflictRows.filter(e=>e.local.id!==current.id);renderConflicts();
+   await refreshProjects();
+  }finally{resolving=false;}
+  await sync();
+ }
  function render(){
   form.hidden=!!user;$('cloudAccount').hidden=!user;$('cloudEmail').textContent=user?.email||'';
   $('cloudOpen').textContent=user?'Cuenta':'Iniciar sesión';
+  renderConflicts();
   $('cloudLoginButton').disabled=busy;$('cloudRefresh').disabled=busy||!user;$('cloudLogout').disabled=busy||!user;$('cloudClose').disabled=busy;
  }
  async function run(action){if(busy)return;busy=true;render();try{await action();}catch(e){status(e.message||'No se pudo completar la operación de nube.');}finally{busy=false;render();}}
@@ -74,7 +119,7 @@ export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProje
   subscription=client.auth.onAuthStateChange((event,session)=>{
    if(!user||stopping)return;
    if(event==='SIGNED_OUT'||session?.user?.id&&session.user.id!==user.id){
-    stopping=true;stopPoll();user=null;render();status('Sesión finalizada · guardado local');
+    stopping=true;stopPoll();user=null;conflictRows=[];render();status('Sesión finalizada · guardado local');
     // Never call async auth methods within the SDK callback.
     setTimeout(async()=>{if(inflight)await inflight;if(!user)await prepareOwner(null).catch(()=>{});},0);
    }
@@ -98,7 +143,7 @@ export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProje
   const owner=(await confirmedUser()).id;status('Sincronizando…');
   const remotes=await listRemote(client,owner),byId=new Map(remotes.map(r=>[r.id,r]));
   const rows=[...await local.list(false),...await local.list(true)];
-  let conflicts=0,pending=0,errors=0;
+  let conflicts=0,pending=0,errors=0;const detected=[];
   const report=()=>status(conflicts?'Nube: '+conflicts+' conflicto(s) · copias conservadas':errors||pending?'Nube pendiente · datos locales conservados':'Sincronizado');
   for(let row of rows){
    if(stopping||user?.id!==owner)return;
@@ -110,7 +155,7 @@ export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProje
     row=await local.claim(row.id,owner);if(!row){conflicts++;continue;}
     const decision=syncDecision(row,remote);
     if(decision==='skip')continue;
-    if(decision==='conflict'){conflicts++;continue;}
+    if(decision==='conflict'){conflicts++;detected.push({local:row,remote});continue;}
     if(decision==='pull'){
      if(row.id===activeId()&&!allowActive){pending++;continue;}
      const valid={...remote,data:validate(copy(remote.data))};
@@ -132,10 +177,11 @@ export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProje
    if(stopping||user?.id!==owner)return;
    try{const valid={...remote,data:validate(copy(remote.data))};if(!sameJSON(valid.data,remote.data)||!await local.pull(valid,owner,null))conflicts++;}catch{errors++;}
   }
-  report();await refreshProjects();
+  if(stopping||user?.id!==owner)return;
+  conflictRows=detected;renderConflicts();report();await refreshProjects();
  }
  function sync(allowActive=false){
-  if(!user||stopping)return Promise.resolve();
+  if(!user||stopping||resolving)return Promise.resolve();
   if(inflight)return inflight;
   inflight=syncOnce(allowActive).catch(e=>status(e.message||'Nube pendiente · datos locales conservados')).finally(()=>{inflight=null;});
   return inflight;
@@ -160,7 +206,7 @@ export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProje
   stopping=true;stopPoll();if(inflight)await inflight;
   const r=await client.auth.signOut({scope:'local'});
   if(r.error){stopping=false;startPoll();throw Error('No se pudo cerrar sesión. Intenta de nuevo.');}
-  user=null;await prepareOwner(null);status('Modo local');$('cloudRemember').checked=false;dialog.close();
+  user=null;conflictRows=[];await prepareOwner(null);status('Modo local');$('cloudRemember').checked=false;dialog.close();
  });
  $('cloudClose').onclick=()=>{if(!busy)dialog.close();};
  dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
