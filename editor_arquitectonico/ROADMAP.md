@@ -19,9 +19,12 @@ Autorizado 2026-12-03. Mantener V3.2 de producción y priorizar protección de p
 - [ ] AUTH-001 Login correo/contraseña real confirmado por usuario; pendientes segunda cuenta, recuperación de contraseña y logout real.
 - [x] DB-003 Sincronización automática inicial, recuperación desde navegador independiente y actualización del mismo proyecto verificadas por usuario y SQL.
 - [ ] DB-004 Actualización de revisión e historial remoto verificados; pendientes QA IndexedDB, reconexión, papelera e interfaz de conflictos divergentes.
-- [ ] AUTH-002 Sesión persistente opcional y restauración verificada; siguiente bloque.
+- [ ] AUTH-002 Sesión persistente opcional programada; verificación real de restauración y logout pendiente.
 - [ ] QA-OFFLINE-01 Prueba offline aplazada a solicitud del usuario por estar trabajando; recuperar al retomar.
 - [ ] QA-001 Pruebas API/navegador, recarga, dos cuentas/dispositivos, logout, pérdida de conexión y regresión local. Publicar únicamente tras validar.
+
+## UI-001 — Rediseño posterior
+Usuario solicitó continuar las funcionalidades antes de diseñar una nueva interfaz (2026-12-03). Mantener diseño actual salvo controles funcionales imprescindibles; rediseño como bloque separado tras estabilizar persistencia. No alterar datos.
 
 ## V3.3 — Edición avanzada (después de respaldo remoto)
 Propuesta priorizada, no implementada. Resolver en bloques pequeños, sin cambiar el almacenamiento actual:
