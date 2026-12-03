@@ -33,7 +33,7 @@ export function canPreserveConflict(local,remote,owner){
 }
 export function syncDecision(local,remote){
  if(!local)return 'pull';
- if(!remote)return local.cloudRevision!=null?'conflict':local.deleted?'skip':'insert';
+ if(!remote)return local.cloudRevision!=null?'conflict':local.deleted?(local.cloudOwner?'insert-trash':'skip'):'insert';
  if(sameJSON(local.data,remote.data)&&!!local.deleted===!!remote.deleted)return 'ack';
  if(local.cloudRevision==null)return 'conflict';
  if(local.cloudRevision===remote.revision)return 'push';
@@ -212,7 +212,8 @@ export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProje
     const payload=validate(copy(row.data));
     if(!sameJSON(payload,row.data)){conflicts++;continue;}
     let confirmed=remote;
-    if(decision==='insert')confirmed=await verifiedBackup(client,owner,row.id,payload);
+    if(decision==='insert'||decision==='insert-trash')confirmed=await verifiedBackup(client,owner,row.id,payload);
+    if(decision==='insert-trash'){const initial=await local.ack(row.id,owner,row.revision,confirmed.revision);if(!initial||initial.revision!==row.revision){pending++;continue;}confirmed=await verifiedUpdate(client,owner,row,confirmed);}
     if(decision==='push')confirmed=await verifiedUpdate(client,owner,row,remote);
     const ack=await local.ack(row.id,owner,row.revision,confirmed.revision);if(!ack||ack.revision!==row.revision)pending++;
    }catch{errors++;}
