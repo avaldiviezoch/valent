@@ -18,7 +18,7 @@
 - V3.2: priorizar bandas de acotación comunes y próximas, con llamadas locales para tramos cortos; no alejar líneas completas para evitar textos. Separar arrastre del texto y de la línea, y respetar posiciones manuales antiguas. Resolver uniones mediante polígonos visuales sin cambiar ejes, espesores, ids ni aberturas. Revisar capturas reales, no declarar calidad visual únicamente por ausencia de colisiones.
 
 ## Reglas permanentes consolidadas (2026-12-03)
-Antes de cualquier cambio leer [REGLAS_NO_NEGOCIABLES.md](REGLAS_NO_NEGOCIABLES.md), [ARQUITECTURA.md](ARQUITECTURA.md), [DISENO.md](DISENO.md), [ROADMAP.md](ROADMAP.md), [VERSIONES.md](VERSIONES.md) [DIAGNOSTICO.md](DIAGNOSTICO.md) y [BITACORA.md](BITACORA.md). V3.md es evidencia histórica. Estas reglas complementan y no sustituyen las protecciones de V2/V3.1/V3.2 anteriores.
+Antes de cualquier cambio leer [REGLAS_NO_NEGOCIABLES.md](REGLAS_NO_NEGOCIABLES.md), [ARQUITECTURA.md](ARQUITECTURA.md), [DISENO.md](DISENO.md), [ROADMAP.md](ROADMAP.md), [VERSIONES.md](VERSIONES.md), [DIAGNOSTICO.md](DIAGNOSTICO.md) y [BITACORA.md](BITACORA.md). V3.md es evidencia histórica. Estas reglas complementan y no sustituyen las protecciones de V2/V3.1/V3.2 anteriores.
 - Cero pérdida de datos, no parches, no !important, una fuente de verdad, responsabilidades claras, mínimo de archivos, retiro de implementaciones obsoletas, cleanup de eventos.
 - Aislamiento por proyecto activo (ID de registro, no weddingId); probar A→B→A. UI no modifica persistencia directamente.
 - QA técnico, funcional y monkey testing con datos ficticios. Distinguir prueba real, inspección y validación de usuario. Si falta capacidad, indicar pasos reproducibles; no inventar evidencia.
