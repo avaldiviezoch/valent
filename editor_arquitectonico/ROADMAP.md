@@ -12,7 +12,16 @@ Objetivo inmediato: dibujar, modificar, equipar y planificar la vivienda persona
 
 Las pruebas previas están documentadas por Codex en DIAGNOSTICO.md y V3.md. No representan nuevas pruebas ejecutadas al crear este roadmap.
 
-## V3.3 — Edición avanzada (siguiente)
+## Prioridad inmediata — Cuentas recuperables y respaldo remoto
+Autorizado 2026-12-03. Mantener V3.2 de producción y priorizar protección de planos sobre nuevas herramientas.
+- [x] DB-001 Crear proyecto independiente en Supabase.
+- [x] DB-002 Crear tablas privadas, historial y RLS; pruebas SQL con rollback y analizador de seguridad sin alertas.
+- [ ] AUTH-001 Configurar método recuperable de acceso y probar dos cuentas reales; conservar modo local.
+- [ ] DB-003 Adaptador remoto, copia explícita de planos locales y confirmación de recuperación.
+- [ ] DB-004 Guardado remoto con revisión esperada, cola offline, estado de sincronización, conflictos, recuperación de historial y exportación JSON.
+- [ ] QA-001 Pruebas API/navegador, recarga, dos cuentas/dispositivos, logout, pérdida de conexión y regresión local. Publicar únicamente tras validar.
+
+## V3.3 — Edición avanzada (después de respaldo remoto)
 Propuesta priorizada, no implementada. Resolver en bloques pequeños, sin cambiar el almacenamiento actual:
 - [ ] EA-001 Selección múltiple, copiar/pegar, eliminación y deshacer coherentes.
 - [ ] EA-002 Dividir y unir muros alineados conservando aberturas, identidad/referencias y geometría válida.
@@ -30,7 +39,7 @@ Cada bloque tiene pruebas de regresión, QA exploratorio y registro. Si se detec
 | V3.5 | Instalaciones y domótica: electricidad, iluminación, redes, sensores, agua/desagüe e inventario | Pendiente |
 | V3.6 | Presentación: formatos y escalas, PDF vectorial, DXF si viable, leyendas y superficies | Pendiente |
 | V4.0 | 3D desde el mismo modelo, alturas, aberturas y mobiliario | Futuro; no retrasar 2D |
-| V5.0 | Autenticación y sincronización/BD | Futuro, fuera del alcance personal actual |
+| V5.0 | Colaboración y administración avanzada | Futuro, fuera del alcance personal actual |
 
 ## Control de avances
 VERSIONES.md es la bitácora, DIAGNOSTICO.md reúne evidencia y limitaciones. Actualizar estado de cada tarea después de verificación real. Un commit publicado no equivale a validación funcional. No crear versiones por correcciones documentales. No prometer fechas ni declarar características no probadas.
