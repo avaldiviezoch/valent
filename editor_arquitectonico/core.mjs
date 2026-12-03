@@ -15,7 +15,39 @@ export function intersection(a,b){const dx=a.x2-a.x1,dy=a.y2-a.y1,ex=b.x2-b.x1,e
 export function project(p,w){const l=length(w),t=Math.max(0,Math.min(l,((p.x-w.x1)*(w.x2-w.x1)+(p.y-w.y1)*(w.y2-w.y1))/l)),q=at(w,t);return {w,t,q,dist:Math.hypot(p.x-q.x,p.y-q.y)};}
 export function nearest(p,walls,r=Infinity){return walls.map(w=>project(p,w)).filter(n=>n.dist<=r).sort((a,b)=>a.dist-b.dist)[0]||null;}
 export function vertices(walls){const pts=walls.flatMap(w=>[{x:w.x1,y:w.y1},{x:w.x2,y:w.y2}]);for(let i=0;i<walls.length;i++)for(let j=i+1;j<walls.length;j++){const p=intersection(walls[i],walls[j]);if(p)pts.push(p)}return pts;}
-export function snapPoint(p,walls,step,r){let best=null,d=r;for(const q of vertices(walls)){const n=Math.hypot(p.x-q.x,p.y-q.y);if(n<d){d=n;best=q}}return best?{...best,kind:'vértice / intersección'}:{x:Math.round(p.x/step)*step,y:Math.round(p.y/step)*step,kind:'cuadrícula'};}
+export function snapPoint(p,walls,step,r,previous=null,exclude=null){
+ const points=walls.flatMap(w=>[{x:w.x1,y:w.y1,kind:'Vértice'},{x:w.x2,y:w.y2,kind:'Vértice'}]);
+ for(let i=0;i<walls.length;i++)for(let j=i+1;j<walls.length;j++){const q=intersection(walls[i],walls[j]);if(q&&!points.some(v=>Math.hypot(v.x-q.x,v.y-q.y)<EPS))points.push({...q,kind:'Intersección'});}
+ const candidates=points.filter(q=>!exclude||Math.hypot(q.x-exclude.x,q.y-exclude.y)>EPS);
+ // Hysteresis: keep the acquired point until the cursor leaves 1.35 radii.
+ if(previous&&previous.kind!=='Cuadrícula'){const q=candidates.find(q=>q.x===previous.x&&q.y===previous.y);if(q&&Math.hypot(p.x-q.x,p.y-q.y)<=r*1.35)return {...q};}
+ const best=candidates.map(q=>({...q,dist:Math.hypot(p.x-q.x,p.y-q.y)})).filter(q=>q.dist<=r).sort((a,b)=>a.dist-b.dist)[0];
+ return best?{x:best.x,y:best.y,kind:best.kind}:{x:Math.round(p.x/step)*step,y:Math.round(p.y/step)*step,kind:'Cuadrícula'};
+}
+export function parseLength(value){const s=String(value).trim();if(!/^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(s))throw Error('Introduce una longitud positiva en metros (punto o coma decimal).');const n=Number(s.replace(',','.'));if(!Number.isFinite(n)||n<.001||n>100000)throw Error('La longitud debe estar entre 0.001 y 100000 m.');return n;}
+export function endpoint(a,q,{ortho=false,angle=false,exact=0}={}){let dx=q.x-a.x,dy=q.y-a.y;const real=q.kind!=='Cuadrícula';
+ if(real&&!exact)return {...q,constraint:q.kind+(ortho?' · snap prioritario sobre ortogonal':'')};
+ if(ortho){if(Math.abs(dx)>=Math.abs(dy))dy=0;else dx=0;}else if(angle){const v=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*Math.PI/4,l=Math.hypot(dx,dy);dx=Math.cos(v)*l;dy=Math.sin(v)*l;}
+ if(exact>0){const n=Math.hypot(dx,dy);if(n>EPS){dx=dx/n*exact;dy=dy/n*exact;}else dx=exact;}
+ const p={x:a.x+dx,y:a.y+dy};const matched=real&&Math.hypot(p.x-q.x,p.y-q.y)<EPS;
+ return {...(matched?q:p),constraint:exact?'Longitud exacta'+(ortho?' · ortogonal':'')+(matched?' · '+q.kind:' · snap suspendido'):ortho?'Ortogonal · cuadrícula':angle?'Ángulo 45° · cuadrícula':'Cuadrícula'};
+}
+export function moveJunction(d,old,next){
+ if(Math.hypot(next.x-old.x,next.y-old.y)<EPS)return;
+ const same=p=>Math.hypot(p.x-old.x,p.y-old.y)<1e-6;
+ // A T junction or intersection can lie inside a wall. Split that host before
+ // moving the shared node; keep opening references on the corresponding half.
+ for(const w of [...d.walls]){const n=project(old,w),l=length(w);if(n.dist>=1e-6||n.t<=1e-6||n.t>=l-1e-6)continue;
+  const openings=[...d.doors,...d.windows].filter(o=>o.wall===w.id);
+  if(openings.some(o=>o.t<n.t-EPS&&o.t+o.width>n.t+EPS))throw Error('La unión atraviesa una puerta o ventana. No se modificó el proyecto.');
+  const tail={...copy(w),id:uid(),x1:old.x,y1:old.y};w.x2=old.x;w.y2=old.y;d.walls.push(tail);
+  for(const o of openings)if(o.t>=n.t-EPS){o.wall=tail.id;o.t=Math.max(0,o.t-n.t);}
+ }
+ for(const w of d.walls)for(const i of [1,2])if(same({x:w['x'+i],y:w['y'+i]})){w['x'+i]=next.x;w['y'+i]=next.y;}
+ for(const f of d.floors){const ps=[];for(let i=0;i<f.points.length;i++){const a=f.points[i],b=f.points[(i+1)%f.points.length];ps.push(a);if(!same(a)&&!same(b)){const n=project(old,{x1:a.x,y1:a.y,x2:b.x,y2:b.y});if(n.dist<1e-6&&n.t>EPS&&n.t<Math.hypot(b.x-a.x,b.y-a.y)-EPS)ps.push({...old});}}f.points=ps;for(const p of f.points)if(same(p)){p.x=next.x;p.y=next.y;}}
+ for(const c of d.dimensions)for(const i of [1,2])if(same({x:c['x'+i],y:c['y'+i]})){c['x'+i]=next.x;c['y'+i]=next.y;}
+}
+export function resizeWall(raw,id,newLength){const d=copy(raw),w=d.walls.find(w=>w.id===id);if(!w)throw Error('El muro ya no existe.');const n=parseLength(newLength),l=length(w),old={x:w.x2,y:w.y2},next={x:w.x1+(w.x2-w.x1)/l*n,y:w.y1+(w.y2-w.y1)/l*n};moveJunction(d,old,next);return validate(d);}
 // Grafo planar subdividido en extremos, uniones T e intersecciones diagonales.
 export function faces(walls){const nodes=new Map(),adj=new Map(),pts=vertices(walls),key=p=>`${Math.round(p.x*1e6)},${Math.round(p.y*1e6)}`;
  const add=(a,b)=>{const A=key(a),B=key(b);if(A===B)return;nodes.set(A,a);nodes.set(B,b);if(!adj.has(A))adj.set(A,new Set());if(!adj.has(B))adj.set(B,new Set());adj.get(A).add(B);adj.get(B).add(A)};
@@ -42,6 +74,7 @@ export function validate(raw){
  for(const t of d.labels){point(t,'etiqueta');num(t.size,'tamaño de texto',.03,10);color(t.color,'etiqueta');if(typeof t.text!=='string'||t.text.length>2000)fail('texto');t.halo=!!t.halo;}
  for(const o of d.objects){point(o,'objeto');if(!library[o.kind])fail('tipo de objeto');num(o.width,'ancho',.05,100);num(o.depth,'fondo',.05,100);num(o.rotation,'rotación',-36000,36000);o.layer??=library[o.kind][3];if(!layerNames[o.layer])fail('capa');}
  for(const c of d.dimensions){['x1','y1','x2','y2'].forEach(k=>num(c[k],'cota.'+k));if(length(c)<.001)fail('cota de longitud cero');num(c.offset,'desfase cota',-100,100);}
+ for(const k of groups)for(const o of d[k]){for(const prop of ['dimensionOffset','dimensionShift'])if(o[prop]!=null)num(o[prop],prop);if(o.labelOffset!=null)point(o.labelOffset,'desplazamiento de etiqueta');if(o.annotationManual!=null&&typeof o.annotationManual!=='boolean')fail('posición manual');}
  d.layers={...blank().layers,...d.layers};for(const k of Object.keys(d.layers)){if(!layerNames[k]||typeof d.layers[k]!=='boolean')fail('capas');}
  d.name=typeof d.name==='string'&&d.name.trim()?d.name.trim().slice(0,150):'Plano importado';d.version=3;d.units='m';return d;
 }

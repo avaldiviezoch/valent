@@ -1,5 +1,15 @@
 # Diagnóstico técnico de recuperación — 2026-12-03
 
+## Verificación V3.1 — 2026-12-03
+
+Pruebas Node: compatibilidad V2/V3 y extras, longitudes con coma/punto, edición de uniones, puertas/ventanas fuera de muro rechazadas sin mutación, histéresis y radio visual a tres escalas; pruebas IndexedDB y doce revisiones siguen pasando. No se cambió storage.mjs ni el esquema IndexedDB.
+
+Navegador integrado: muro independiente sin provisional tras segundo clic; edición de 3.45 a 3.50 desde cota; entrada de 2,50 durante dibujo; snap visible antes del inicio; recinto de cuatro muros independientes y edición conectada manteniendo cierre. Escape cancela, Enter confirma. Arrastre de cota no cambia coordenadas de muros; desplazamientos numéricos idénticos tras recarga y restablecimiento automático comprobado. Deshacer/rehacer, autoguardado y recarga comprobados. Modo continuo opcional y Cerrar contorno probados. Se corrigió y repitió la prueba del clic sobre la etiqueta provisional para que no se desplace bajo el cursor.
+
+Seis recintos de estrés de 0.80 × 0.60 m: 17 cotas y 12 textos de ambientes presentes, sin solapamientos entre textos en dos niveles de zoom. Cota manual arrastrada y su desfase editado desde propiedades. Importaciones reales V2 y V3 conservan geometría y elementos. Descargas SVG/PNG/PDF verificadas; SVG conserva todos los textos. PDF A3 renderizado e inspeccionado con Poppler, con tipografía física de 3 mm y recorte de líneas auxiliares bajo las anotaciones. También se probó el redimensionado de una unión T interior: el muro anfitrión se subdivide, sus aberturas se reasignan y los tres tramos conservan el nodo; deshacer recupera los dos muros originales. Sin errores de consola en las pruebas finales.
+
+Los desplazamientos manuales tienen prioridad sobre la distribución automática y pueden superponerse si el usuario así los coloca; Restablecer posición automática vuelve a distribuirlos. La distribución es determinista por orden de elementos y no se recalcula con cada movimiento del cursor.
+
 ## Alcance y arquitectura
 
 Se leyó íntegramente el HTML original (15 988 bytes). Se conserva sin modificaciones. Documento único con HTML, CSS y JavaScript, sin bibliotecas, red externa ni backend. SVG nativo con capas de cuadrícula, dibujo y previsualización. Estado en arrays de muros, puertas, pisos y etiquetas; selección y vista independientes. Cada modificación captura una instantánea JSON para deshacer. No existe un repositorio Git en la carpeta original: la integración se hace en una copia del repositorio Valent existente.

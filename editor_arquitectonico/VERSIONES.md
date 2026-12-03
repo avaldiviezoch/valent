@@ -23,6 +23,15 @@ Para recuperar también la documentación inicial: `git restore --source=V02_ORI
 
 Fase 0 aprobada y nuevo alcance autorizado por el usuario. Interfaz CAD compacta; módulos geométricos, IndexedDB y UI; gestión local de proyectos y revisiones, validación/importación V2/V3, muros diagonales, aberturas, mobiliario, instalaciones, capas, cotas, áreas, historial y exportaciones. Detalles y pruebas en V3.md. Respaldo HTML V2 y rama V02_ORIGINAL intactos. No se modifica la base local durante el despliegue. La URL principal se conserva.
 
+### V3.1 — Correcciones de dibujo, cotas y magnetismo · 2026-12-03
+
+- Dos clics finalizan cada muro; Dibujo continuo opcional, desactivado inicialmente. Cerrar contorno disponible tras dos segmentos continuos.
+- Edición sobre cotas y previsualización, teclado con Enter/Escape y punto/coma decimal; dirección congelada durante la entrada. Redimensionado conserva uniones y rechaza aberturas inválidas sin sustituir el estado.
+- Snap previo al inicio, extremos e intersecciones exactos, radio de 15 px con histéresis; prioridad explícita frente a ortogonalidad y longitud exacta.
+- Distribución de cotas y anotaciones por cajas de texto reales; niveles alternativos, arrastre de posiciones, restablecimiento automático y líneas auxiliares recortadas bajo textos. SVG/PNG con escala tipográfica fija; PDF con anotaciones de 3 mm a su escala física.
+- Formato JSON sigue siendo versión 3, con metadatos opcionales de anotación. IndexedDB conserva nombre, versión 1 y almacenes; sin migración destructiva. Compatibilidad V2/V3 verificada.
+- Referencias de interacción: [RoomSketcher](https://help.roomsketcher.com/hc/en-us/articles/40701667887133-How-Can-I-Draw-Walls-with-Exact-Lengths-in-the-Browser), [SketchUp](https://help.sketchup.com/en/sketchup/introducing-drawing-basics-and-concepts) y [AutoCAD](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Architecture/files/GUID-304D9844-4B1C-4ACA-A2BF-9C50FBA015B5.htm). Sin rediseño ni módulos nuevos.
+
 ## V04_MODELADO_3D — futura
 
 No implementada. Evaluar Three.js con un modelo geométrico compartido y alturas explícitas. No crear una segunda fuente de verdad ni alterar el formato V2 sin migración.
