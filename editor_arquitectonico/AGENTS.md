@@ -5,11 +5,11 @@
 - Mantener la URL `/valent/editor_arquitectonico/` y su `index.html` como acceso estable.
 - `editor_plano_v2.html` es el respaldo inmutable V02_ORIGINAL. No reformatearlo ni corregirlo.
 - Fase 0 aprobada por el usuario el 2026-12-03. V3 funcional autorizada con desarrollo autónomo y publicación progresiva, sin pedir aprobación entre fases.
-- Priorizar uso personal inmediato: guardado IndexedDB, precisión y estabilidad. Sin Supabase, Firebase, autenticación ni backend.
+- Priorizar uso personal inmediato: IndexedDB, precisión y estabilidad. El usuario autorizó Supabase independiente y cuenta recuperable para proteger planos (2026-12-03); mantener modo local. Sin Firebase ni backend adicional.
 - Mantener el nombre y versión de IndexedDB compatibles; no borrar almacenes al actualizar. Importar como proyecto independiente tras validar; conservar extras V2. Detectar conflictos antes de sobrescribir.
 - Avanzar por fases verificables; documentar decisiones y limitaciones, sin anunciar funciones no comprobadas.
 - Conservar todas las funciones y compatibilidad de JSON V2, incluidos los campos adicionales desconocidos.
-- No introducir controles decorativos, datos ficticios presentados como reales ni dependencias de backend.
+- No introducir controles decorativos ni datos ficticios presentados como reales; servicios limitados a Supabase autorizado.
 - Verificar cambios en navegador, exportación y reapertura JSON; registrar evidencia en DIAGNOSTICO.md.
 - Registrar actualizaciones importantes en commits descriptivos y actualizar VERSIONES.md.
 - Conservar SVG mientras no exista una justificación técnica y mediciones para migrarlo.
@@ -24,3 +24,10 @@ Antes de cualquier cambio leer [REGLAS_NO_NEGOCIABLES.md](REGLAS_NO_NEGOCIABLES.
 - QA técnico, funcional y monkey testing con datos ficticios. Distinguir prueba real, inspección y validación de usuario. Si falta capacidad, indicar pasos reproducibles; no inventar evidencia.
 - Consultar HEAD remoto, rama DEV por bloque, revisión y PR antes de merge. No force push ni reset destructivo; proteger main y demás apps de Valent. Publicar bloques probados sin pedir confirmaciones intermedias innecesarias. Cambios documentales no alteran versión ni datos.
 - Una sola URL, una sola implementación activa, mismo modelo métrico para 2D/exportaciones/futuro 3D. No incorporar backend ni autenticación sin cambio de alcance aprobado.
+
+## Cambio de alcance autorizado: persistencia remota
+- Primero almacenamiento seguro, después EA-001. Proyecto Supabase independiente y exclusivo: ytdrvkofxshnnpliawlv. Nunca tocar el proyecto inmobiliario ni MGD.
+- Cuenta recuperable para acceso remoto; no usar sesiones anónimas como respaldo definitivo. Mantener modo local sin cuenta y exportación JSON.
+- No subir planos locales de oficio, ni borrarlos por iniciar/cerrar sesión. Mostrar qué se copia, verificar recuperación remota y conservar originales.
+- Permisos RLS por propietario, claves públicas exclusivamente en frontend, sin contraseñas/secretos en Git. Control de revisión y conflictos; sin sobrescritura silenciosa.
+- Los estados de guardado local y remoto deben distinguirse. No afirmar sincronización o recuperación sin prueba real con dos cuentas/dispositivos. Consultar ARQUITECTURA.md y ROADMAP.md.

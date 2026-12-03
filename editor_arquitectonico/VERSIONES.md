@@ -45,6 +45,9 @@ Fase 0 aprobada y nuevo alcance autorizado por el usuario. Interfaz CAD compacta
 
 Se incorporan reglas permanentes adaptadas de MGD: cero pérdida de datos, causa raíz sin parches, fuente única, simplicidad, aislamiento por proyecto, QA técnico/funcional/exploratorio, rama DEV y PR. Se amplía AGENTS.md y se crean REGLAS_NO_NEGOCIABLES.md, ARQUITECTURA.md, DISENO.md y ROADMAP.md. No se modifica código, almacenamiento, configuración Pages ni otros aplicativos. La base funcional sigue siendo V3.2 (bb4bcfb). No se ejecutan pruebas funcionales nuevas por tratarse de documentación.
 
+### Fundamentos de respaldo remoto — 2026-12-03 (sin versión funcional nueva)
+Usuario autorizó almacenamiento Supabase independiente y cuenta recuperable, con prioridad sobre edición avanzada. Proyecto ytdrvkofxshnnpliawlv. Tablas arch_projects y arch_project_versions creadas con RLS, historial protegido por trigger y permisos mínimos. Pruebas SQL ficticias dentro de transacción revertida: aislamiento entre propietarios, filtro por revisión, historial, papelera/recuperación, bloqueo de borrado y acceso anónimo; ambas tablas quedaron vacías. Analizador de seguridad sin alertas. Pendientes proveedor de cuenta, frontend, integración IndexedDB, copia explícita, sincronización y pruebas end-to-end. No se modifica código ni se afirma que los planos existentes ya estén respaldados remotamente.
+
 ## V04_MODELADO_3D — futura
 
 No implementada. Evaluar Three.js con un modelo geométrico compartido y alturas explícitas. No crear una segunda fuente de verdad ni alterar el formato V2 sin migración.

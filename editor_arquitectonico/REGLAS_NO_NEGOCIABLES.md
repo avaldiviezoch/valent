@@ -8,7 +8,7 @@ La prioridad absoluta es **cero pérdida o alteración involuntaria de planos**.
 - Solo se cambia persistencia con tarea específica, autorización expresa, pruebas de no pérdida, respaldo y recuperación compatible.
 - No publicar planos personales, credenciales o datos reales en GitHub, fixtures, logs ni capturas de QA. Usar planos ficticios.
 - Alcance: editor_arquitectonico/ en Valent. No modificar otros aplicativos, raíz, Pages compartido ni el respaldo editor_plano_v2.html / rama V02_ORIGINAL.
-- Sin autenticación, backend, Supabase, Firebase ni sincronización cloud en el alcance personal actual.
+- Supabase independiente y autenticación recuperable autorizados exclusivamente para respaldar planos. Sin Firebase ni backend adicional; no modificar otros proyectos.
 
 ## 2. Sin parches ni duplicación
 NO hacer parches sobre parches, capas que oculten errores, rutas de código alternativas para evadir un fallo, listeners duplicados, estilos dependientes del orden accidental o soluciones temporales sin registrar.
@@ -62,3 +62,8 @@ Publicar bloques coherentes probados sin burocracia empresarial; no detener cada
 Mantener URL pública y verificar versión servida/Pages después de cambios de aplicación. GitHub guarda código, no proyectos del usuario.
 Rollback mediante commit correctivo/revert acotado al editor, sin reset de main y sin degradar destructivamente el formato de datos; el HTML V2 es respaldo histórico, no mecanismo de migración de planos V3.
 Documentación únicamente: no subir versión funcional ni alterar index.html. Registrar commit/PR y alcance real.
+
+## 9. Protección del guardado remoto
+El almacenamiento local existente permanece intacto. La cuenta de nube nunca sustituye el acceso local ni autoriza migrar, sobrescribir o eliminar sus planos. Asociar contexto remoto al UID autenticado; distinguir proyecto local, copia remota y revisión confirmada. No usar sesión anónima como única vía de recuperación. Antes de sincronizar, validar JSON en core; las restricciones SQL son una segunda defensa estructural, no sustituyen la validación geométrica.
+La copia inicial requiere acción explícita, confirmación del servidor y comprobación de recuperación. Ediciones remotas condicionadas a revisión esperada; si no hay coincidencia, preservar ambos estados y mostrar conflicto. Nunca usar upsert ciego ni sobrescribir por fecha. La recuperación de revisiones crea una revisión nueva. No eliminar definitivamente desde el cliente; vigilar cuota de historial, no podarlo sin política aprobada. Mantener JSON externo.
+No exponer claves de servicio, tokens o contraseñas en código, logs ni documentación. RLS y permisos mínimos; probar dos propietarios, sesión anónima y no autenticada. Tras logout invalidar operaciones remotas pendientes y limpiar su estado sin borrar proyectos locales. No reutilizar una sesión de otra app. No declarar nube disponible en producción hasta comprobar autenticación, sincronización, offline, conflictos y recuperación real.
