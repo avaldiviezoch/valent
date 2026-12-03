@@ -51,3 +51,18 @@ Usuario autorizó almacenamiento Supabase independiente y cuenta recuperable, co
 ## V04_MODELADO_3D — futura
 
 No implementada. Evaluar Three.js con un modelo geométrico compartido y alturas explícitas. No crear una segunda fuente de verdad ni alterar el formato V2 sin migración.
+
+### Candidato de respaldo privado — rama DEV
+Acceso por correo y contraseña, copias remotas manuales y recuperación como proyecto local nuevo. Se verifica la copia mediante lectura y comparación estructural incluso ante una respuesta de envío ambigua. Pruebas simuladas y regresión geométrica ejecutadas; pendiente cuenta real, navegador y suite IndexedDB. PR #29 en borrador; V3.2 en producción.
+
+### V3.2.2 DEV — sincronización automática solicitada (no publicada)
+Usuario confirmó inicio de sesión en navegador local y pidió guardar todos los proyectos automáticamente. Se sustituye modal de respaldo manual por cuenta en cabecera, estado de nube, UUID estable, asociación de propietario y revisiones local/remota, actualización condicionada, importación de proyectos remotos y reintentos. Sin migrar IndexedDB ni cambiar modelo geométrico. Pendiente QA real y resolución asistida de conflictos. PR #29 permanece en borrador.
+
+### V3.2.3 DEV — Sesión persistente opcional (no publicada)
+Añadida opción recordar sesión, restauración tras inicio local, verificación de identidad y cierre de sesión por dispositivo. INSERT remoto con propietario explícito y RLS existente; permiso limitado de columna. Sin cambio de modelo, esquema IndexedDB ni rediseño. Usuario solicitó dejar interfaz nueva para después. Pruebas simuladas y SQL aprobadas; navegador, desconexión y publicación pendientes.
+
+### V3.2.4 DEV — resolución de conflictos (no publicada)
+Detección y resolución asistida de divergencias, separación transaccional de versión local y remota, preservación de historial, sin cambiar esquema IndexedDB ni diseño general. Pruebas simuladas superadas; QA real pendiente.
+
+### V3.2.5 DEV — Historial remoto (no publicada)
+Consulta paginada, descarga JSON y recuperación independiente de revisiones de Supabase. Validación de propietario y JSON, conservación del original y cierre ante pérdida de sesión. Pruebas simuladas aprobadas; QA real pendiente.

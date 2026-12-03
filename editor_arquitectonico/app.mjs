@@ -1,7 +1,8 @@
 import * as G from './core.mjs?v=3.2.0';
-import * as DB from './storage.mjs?v=3.2.0';
+import * as DB from './storage.mjs?v=3.2.6-dev';
 const $=id=>document.getElementById(id),svg=$('canvas'),NS='http://www.w3.org/2000/svg';
 const L=G.library;
+let accountOwner=null,loadingId=null;
 let data=G.blank(),record=null,db=null,selected=null,mode='select',start=null,chainStart=null,mouse=null,drag=null,space=false;
 let view={x:-1,y:-1,w:12,h:9},past=[],future=[],dirty=false,failed=false,serial=Promise.resolve(),generation=0,rooms=[],snapMark=null;
 let wallGeometrySignature=null,wallVisual={solids:[],cuts:[]},annotationPlacementMemory=new Map();
@@ -223,14 +224,36 @@ window.addEventListener('beforeunload',e=>{if(dirty){emergency();e.preventDefaul
 new ResizeObserver(()=>{const r=svg.getBoundingClientRect();if(r.width&&r.height){view.h=view.w*r.height/r.width;render();}}).observe(svg);
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();$('help').onclick=()=>$('helpDialog').showModal();$('exports').onclick=()=>$('exportDialog').showModal();
 function askName(title,value){return new Promise(resolve=>{const dialog=$('nameDialog');$('nameTitle').textContent=title;$('nameInput').value=value;const finish=n=>{dialog.close();resolve(n)};dialog.querySelector('form').onsubmit=e=>{e.preventDefault();const n=$('nameInput').value.trim();if(n)finish(n)};$('nameCancel').onclick=()=>finish(null);dialog.oncancel=()=>resolve(null);dialog.showModal();$('nameInput').focus();$('nameInput').select();});}
-const trashButton=document.createElement('button');trashButton.textContent='Papelera';$('revisions').after(trashButton);trashButton.onclick=async()=>{try{const rows=await DB.list(db,true);$('projectList').replaceChildren();if(!rows.length)$('projectList').textContent='La papelera está vacía.';for(const r of rows){const row=document.createElement('div');row.className='projectRow';const title=document.createElement('span');title.textContent=r.data.name;const b=document.createElement('button');b.textContent='Restaurar';b.onclick=async()=>{try{await DB.remove(db,r.id,false);await projectRows();}catch(e){$('projectError').textContent=e.message;}};row.append(title,b);$('projectList').append(row);}}catch(e){$('projectError').textContent=e.message;}};
-async function projectRows(){if(!db)return;const rows=(await DB.list(db)).sort((a,b)=>b.updated-a.updated);$('projectList').replaceChildren();for(const r of rows){const div=document.createElement('div');div.className='projectRow';const desc=document.createElement('div');desc.className='desc';const name=document.createElement('strong');name.textContent=r.data.name+(r.id===record?.id?' · actual':'');const sub=document.createElement('small');sub.textContent=new Date(r.updated).toLocaleString('es-PE')+' · '+r.data.walls.length+' muros';desc.append(name,sub);div.append(desc);
- for(const [title,action] of [['Abrir',async()=>{await flush();await loadRecord(r.id);$('projectDialog').close();}],['Renombrar',async()=>{const n=await askName('Renombrar proyecto',r.data.name);if(!n?.trim())return;if(r.id===record?.id){mutate(d=>d.name=n.trim());await flush();}else{const current=await DB.get(db,r.id),d=G.copy(current.data);d.name=n.trim().slice(0,150);await DB.save(db,r.id,d,current.revision);}await projectRows();}],['Duplicar',async()=>{await flush();const source=r.id===record?.id?data:r.data;const d=G.copy(source);d.name+=' · copia';const created=await DB.create(db,d);await loadRecord(created.id);await projectRows();}],['Eliminar',async()=>{await flush();await DB.remove(db,r.id);if(record?.id===r.id){const remaining=await DB.list(db);if(remaining.length)await loadRecord(remaining[0].id);else{const rec=await DB.create(db,G.blank());await loadRecord(rec.id);}}await projectRows();}]]){const b=document.createElement('button');b.textContent=title;b.onclick=()=>action().catch(e=>{$('projectError').textContent=e.message;});div.append(b);} $('projectList').append(div);}}
+let projectView='active',projectViewEpoch=0;
+const trashButton=document.createElement('button');trashButton.textContent='Papelera';$('revisions').after(trashButton);
+function projectSyncLabel(r){return !accountOwner?'En este equipo':r.cloudOwner===accountOwner&&r.cloudRevision!=null&&r.cloudLocalRevision===r.revision?'Nube confirmada':'Nube pendiente';}
+async function trashRows(){
+ projectView='trash';const epoch=++projectViewEpoch;
+ const rows=(await DB.list(db,true)).sort((a,b)=>b.updated-a.updated);
+ if(epoch!==projectViewEpoch||!$('projectDialog').open)return;
+ const root=$('projectList');root.replaceChildren();
+ const back=document.createElement('button');back.textContent='Volver a proyectos';back.onclick=()=>projectRows().catch(e=>$('projectError').textContent=e.message);root.append(back);
+ if(!rows.length){const p=document.createElement('p');p.textContent='La papelera está vacía.';root.append(p);}
+ for(const r of rows){
+  const row=document.createElement('div');row.className='projectRow';const desc=document.createElement('div');desc.className='desc';
+  const name=document.createElement('strong');name.textContent=r.data.name;
+  const detail=document.createElement('small');detail.textContent=r.data.walls.length+' muros · '+projectSyncLabel(r);
+  desc.append(name,detail);row.append(desc);
+  const restore=document.createElement('button');restore.textContent='Restaurar';restore.onclick=async()=>{restore.disabled=true;try{await DB.remove(db,r.id,false,r.revision);await projectRows();}catch(e){$('projectError').textContent=e.message;}finally{restore.disabled=false;}};row.append(restore);
+  const json=document.createElement('button');json.textContent='JSON';json.onclick=()=>download('papelera_'+r.id+'.json',new Blob([JSON.stringify(r.data,null,2)],{type:'application/json'}));row.append(json);
+  if(accountOwner&&r.cloudOwner===accountOwner&&r.cloudRevision!=null){const h=document.createElement('button');h.textContent='Historial';h.onclick=async()=>{try{await (await ensureCloudPanel()).showHistory(r.id,r.data.name);}catch(e){$('projectError').textContent=e.message;}};row.append(h);}
+  root.append(row);
+ }
+}
+trashButton.onclick=async()=>{try{await trashRows();if(accountOwner)await cloudPanel?.refreshTrash();}catch(e){$('projectError').textContent=e.message;}};
+async function projectRows(){if(!db)return;projectView='active';const epoch=++projectViewEpoch;const rows=(await DB.list(db)).sort((a,b)=>b.updated-a.updated);if(epoch!==projectViewEpoch)return;$('projectList').replaceChildren();for(const r of rows){const div=document.createElement('div');div.className='projectRow';const desc=document.createElement('div');desc.className='desc';const name=document.createElement('strong');name.textContent=r.data.name+(r.id===record?.id?' · actual':'');const sub=document.createElement('small');sub.textContent=new Date(r.updated).toLocaleString('es-PE')+' · '+r.data.walls.length+' muros'+(accountOwner?(r.cloudOwner===accountOwner&&r.cloudLocalRevision===r.revision&&r.cloudRevision!=null?' · Última copia confirmada':' · Nube pendiente'):'');desc.append(name,sub);div.append(desc);
+ for(const [title,action] of [['Abrir',async()=>{await flush();await loadRecord(r.id);$('projectDialog').close();}],['Renombrar',async()=>{const n=await askName('Renombrar proyecto',r.data.name);if(!n?.trim())return;if(r.id===record?.id){mutate(d=>d.name=n.trim());await flush();}else{const current=await DB.get(db,r.id),d=G.copy(current.data);d.name=n.trim().slice(0,150);await DB.save(db,r.id,d,current.revision);}await projectRows();}],['Duplicar',async()=>{await flush();const source=r.id===record?.id?data:r.data;const d=G.copy(source);d.name+=' · copia';const created=await DB.create(db,d);await loadRecord(created.id);await projectRows();}],['Papelera',async()=>{await flush();if(!confirm('¿Mover este proyecto a la papelera? Podrás restaurarlo y conservará sus revisiones.'))return;await DB.remove(db,r.id,true,r.revision);if(record?.id===r.id){const remaining=await DB.list(db);if(remaining.length)await loadRecord(remaining[0].id);else{const rec=await DB.create(db,G.blank());await loadRecord(rec.id);}}await projectRows();}]]){const b=document.createElement('button');b.textContent=title;b.onclick=()=>action().catch(e=>{$('projectError').textContent=e.message;});div.append(b);} $('projectList').append(div);}}
 $('projects').onclick=async()=>{$('projectError').textContent='';$('projectDialog').showModal();try{await projectRows();}catch(e){$('projectError').textContent=e.message;}};
-async function loadRecord(id){const r=await DB.get(db,id);if(!r||r.deleted)throw Error('El proyecto ya no existe o está en la papelera.');data=G.validate(r.data);annotationPlacementMemory.clear();record=r;dirty=false;failed=false;past=[];future=[];selected=null;cancel();await DB.markLast(db,id);saveState('Guardado en este equipo','saved');notice('');refresh();fit();}
+async function loadRecord(id){loadingId=id;try{const r=await DB.get(db,id);if(!r||r.deleted||accountOwner&&r.cloudOwner&&r.cloudOwner!==accountOwner)throw Error('El proyecto ya no existe o está en la papelera.');data=G.validate(r.data);annotationPlacementMemory.clear();record=r;dirty=false;failed=false;past=[];future=[];selected=null;cancel();await DB.markLast(db,id);saveState('Guardado en este equipo','saved');notice('');refresh();fit();}finally{loadingId=null;}}
 $('newProject').onclick=async()=>{try{await flush();const n=await askName('Nuevo proyecto','Mi vivienda');if(!n?.trim())return;const r=await DB.create(db,G.blank(n.trim().slice(0,150)));await loadRecord(r.id);$('projectDialog').close();}catch(e){$('projectError').textContent=e.message;}};
 $('copyCurrent').onclick=async()=>{try{if(!db)throw Error('IndexedDB no está disponible. Exporta JSON.');await serial;const d=G.copy(data);d.name+=' · copia';const r=await DB.create(db,d);clearEmergency();await loadRecord(r.id);$('projectError').textContent='';await projectRows();}catch(e){$('projectError').textContent=e.message;}};
-$('revisions').onclick=async()=>{try{if(!db||!record)return;const revisions=await DB.snapshots(db,record.id);$('projectList').replaceChildren();if(!revisions.length)$('projectList').textContent='Aún no hay revisiones anteriores.';for(const r of revisions){const div=document.createElement('div');div.className='projectRow';const label=document.createElement('span');label.textContent='Revisión '+r.revision+' · '+new Date(r.updated).toLocaleString('es-PE');const b=document.createElement('button');b.textContent='Recuperar como proyecto nuevo';b.onclick=async()=>{try{await flush();const d=G.validate(r.data);d.name+=' · recuperado';const rec=await DB.create(db,d);await loadRecord(rec.id);$('projectDialog').close();}catch(e){$('projectError').textContent=e.message;}};div.append(label,b);$('projectList').append(div);}}catch(e){$('projectError').textContent=e.message;}};
+$('revisions').onclick=async()=>{try{if(!db||!record)return;projectView='revisions';const epoch=++projectViewEpoch;const revisions=await DB.snapshots(db,record.id);if(epoch!==projectViewEpoch)return;$('projectList').replaceChildren();if(!revisions.length)$('projectList').textContent='Aún no hay revisiones anteriores.';for(const r of revisions){const div=document.createElement('div');div.className='projectRow';const label=document.createElement('span');label.textContent='Revisión '+r.revision+' · '+new Date(r.updated).toLocaleString('es-PE');const b=document.createElement('button');b.textContent='Recuperar como proyecto nuevo';b.onclick=async()=>{try{await flush();const d=G.validate(r.data);d.name+=' · recuperado';const rec=await DB.create(db,d);await loadRecord(rec.id);$('projectDialog').close();}catch(e){$('projectError').textContent=e.message;}};div.append(label,b);$('projectList').append(div);}}catch(e){$('projectError').textContent=e.message;}};
+$('cloudHistoryOpen').onclick=async()=>{try{await flush();if(!record)throw Error('Abre un proyecto primero.');const current=await DB.get(db,record.id);if(!current?.cloudOwner||current.cloudOwner!==accountOwner||current.cloudRevision==null)throw Error('El proyecto aún no tiene una revisión remota confirmada.');const panel=await ensureCloudPanel();await panel.showHistory(current.id,current.data.name);}catch(e){$('projectError').textContent=e.message;}};
 function download(name,blob){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 function filename(ext){return data.name.replace(/[^\p{L}\p{N}_-]/gu,'_').slice(0,80)+'.'+ext;}
 $('json').onclick=()=>download(filename('json'),new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
@@ -253,4 +276,35 @@ async function boot(){document.body.classList.add('loading');if(innerWidth<760)d
 for(const key of keys){const stored=localStorage.getItem(key);if(!stored)continue;try{const recovery=JSON.parse(stored),restored=G.validate(recovery.data),existing=recovery.id?await DB.get(db,recovery.id):null;if(!existing||JSON.stringify(existing.data)!==JSON.stringify(restored)){restored.name+=' · recuperación';const r=await DB.create(db,restored);await loadRecord(r.id);recovered++;}if(localStorage.getItem(key)===stored)localStorage.removeItem(key);}catch(e){notice('Hay una copia de emergencia que no se pudo recuperar: '+e.message);}}if(recovered)notice('Se recuperaron '+recovered+' proyectos con cambios pendientes como copias independientes.');
 
  }catch(e){db=null;record=null;saveState('Sin almacenamiento local','error');notice('No se pudo abrir IndexedDB: '+e.message+'. Puedes dibujar y exportar JSON, pero no hay guardado automático.');refresh();}finally{document.body.classList.remove('loading');setMode('select');}}
-boot();
+// Local boot never depends on cloud. Every committed IndexedDB change requests sync when signed in.
+let cloudPanel,cloudPanelPromise;
+DB.onChange(()=>{cloudPanel?.requestSync();});
+async function ensureCloudPanel(){
+ if(cloudPanel)return cloudPanel;
+ if(!cloudPanelPromise)cloudPanelPromise=import('./cloud.mjs?v=3.2.6-dev').then(({mountCloud})=>cloudPanel=mountCloud({
+  local:{
+   list:trash=>{if(!db)throw Error('IndexedDB no disponible');return DB.list(db,trash);},
+   claim:(id,owner)=>DB.claimCloud(db,id,owner),
+   ack:(id,owner,revision,remoteRevision)=>DB.acknowledgeCloud(db,id,owner,revision,remoteRevision),
+   pull:(remote,owner,expected)=>DB.applyRemote(db,remote,owner,expected),
+   get:id=>DB.get(db,id),
+   preserve:(remote,owner,expected)=>DB.preserveConflict(db,remote,owner,expected)
+  },
+  prepareOwner:async owner=>{if(!owner){accountOwner=null;DB.setCloudOwner(null);if($('projectDialog').open)await projectRows();return;}await flush();if(!db||!record)throw Error('Primero recupera o exporta tu plano local.');accountOwner=owner;DB.setCloudOwner(owner);
+   const current=await DB.get(db,record.id);
+   if(owner&&current?.cloudOwner&&current.cloudOwner!==owner){const rows=await DB.list(db);const rec=rows[0]||await DB.create(db,G.blank());await loadRecord(rec.id);}
+   if($('projectDialog').open)await projectRows();
+  },
+  flushLocal:async()=>{await flush();if(dirty||failed)throw Error('Guarda una copia o exporta JSON antes de resolver.');},
+  openFork:async fork=>{await loadRecord(fork.id);},
+  restoreHistory:async (snapshot,revision,owner)=>{await flush();if(accountOwner!==owner)throw Error('La cuenta cambió.');const d=G.validate(snapshot);const suffix=' · revisión '+revision;d.name=d.name.slice(0,150-suffix.length)+suffix;const rec=await DB.create(db,d);await loadRecord(rec.id);if($('projectDialog').open)$('projectDialog').close();},
+  downloadHistory:(snapshot,revision)=>download(snapshot.name.replace(/[^\p{L}\p{N}_-]/gu,'_').slice(0,70)+'_rev_'+revision+'.json',new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'})),
+  activeId:()=>loadingId||record?.id,
+  applyActive:async updated=>{if(record?.id!==updated.id)return;await flush();if(updated.deleted){const rows=await DB.list(db);const rec=rows[0]||await DB.create(db,G.blank());await loadRecord(rec.id);}else await loadRecord(updated.id);},
+  refreshProjects:async()=>{if($('projectDialog').open){if(projectView==='trash')await trashRows();else if(projectView==='active'&&!$('nameDialog').open)await projectRows();}}
+ })).catch(e=>{cloudPanelPromise=null;throw e;});
+ return cloudPanelPromise;
+}
+$('cloudOpen').onclick=async()=>{const button=$('cloudOpen');button.disabled=true;try{(await ensureCloudPanel()).open();}
+ catch(e){$('cloudState').textContent='No se pudo abrir la cuenta: '+e.message;}finally{button.disabled=false;}};
+boot().then(async()=>{if(db){try{const panel=await ensureCloudPanel();await panel.restore();}catch(e){$('cloudState').textContent='Modo local · nube no disponible';}}});

@@ -2,6 +2,10 @@
   "name": "editor-arquitectonico-tests",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node core.test.mjs && node storage.test.mjs" },
-  "devDependencies": { "fake-indexeddb": "6.2.8" }
+  "scripts": {
+    "test": "node core.test.mjs && node storage.test.mjs && node cloud.test.mjs"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "6.2.8"
+  }
 }
