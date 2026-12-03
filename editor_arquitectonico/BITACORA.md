@@ -33,3 +33,10 @@ Registro cronológico de trabajo y continuidad, obligatorio al cerrar cada bloqu
 3. Continuar AUTH-002 sin eliminar registros ni cambiar la versión de IndexedDB.
 4. Cuando el usuario pueda, realizar QA-OFFLINE-01. Usar proyecto ficticio `PRUEBA_OFFLINE`: un muro con conexión y dos más sin conexión; comprobar tres muros sincronizados al volver Internet. No modificar su plano principal.
 5. Registrar cada resultado con fecha, evidencia y próximo paso. No publicar en main mientras falten pruebas críticas.
+
+## 2026-12-03 — AUTH-002 y orden de trabajo (V3.2.3 DEV)
+- Solicitud del usuario: continuar funcionalidades y armar nueva interfaz después. Se registra UI-001 como bloque posterior; no rediseñar todavía.
+- Implementación: recordar sesión opcional (desmarcada por defecto), restaurar al abrir sin bloquear arranque local, validar usuario permanente antes de sincronizar, logout por dispositivo, detener sincronización si cambia la identidad. No guardar contraseña. Advertir que los planos locales y tokens recordados no están aislados frente a otros scripts del mismo origen.
+- Seguridad: INSERT incluye dueño esperado y RLS impide que una sesión cambiada pueda enviar un proyecto a otro dueño. Migración architecture_assert_owner_on_insert aplicada al proyecto autorizado. SQL con dos usuarios ficticios y rollback: alta propia aceptada, alta ajena y reasignación rechazadas. No se alteraron datos reales. Conteos posteriores: 2 proyectos, 3 versiones, 1 usuario. Advertencia de advisor: protección de contraseñas filtradas desactivada, revisar antes de release.
+- Pruebas: 85 comprobaciones de funciones reales del módulo con cliente simulado correctas. Pendiente QA navegador real, suite IndexedDB/npm completa, papelera, conflicto entre equipos y pruebas de exportación.
+- Próximo paso: probar recordar sesión/cerrar sesión al actualizar la rama sin borrar datos locales; después recuperación de contraseña y resolución asistida de conflictos. QA-OFFLINE-01 sigue aplazada, no cancelada. UI-001 después de estabilizar funcionalidades. Main y URL pública sin cambios. No se necesita desconectar Internet en esta etapa.
