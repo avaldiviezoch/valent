@@ -245,7 +245,7 @@ export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProje
   try{await activate(r.data.user.id,true);}catch(e){await client.auth.signOut({scope:'local'});throw e;}
   dialog.close();
  });};
- $('cloudRefresh').onclick=()=>run(async()=>{if(inflight)await inflight;await sync(true);});
+ $('cloudRefresh').onclick=()=>run(async()=>{if(inflight)await inflight;await flushLocal();await sync(true);});
  $('cloudLogout').onclick=()=>run(async()=>{
   stopping=true;stopPoll();if(inflight)await inflight;
   const r=await client.auth.signOut({scope:'local'});
@@ -256,5 +256,5 @@ export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProje
  dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
  dialog.addEventListener('close',()=>{$('cloudPassword').value='';});
  render();
- return {open(){if(!dialog.open)dialog.showModal();render();},requestSync,sync,restore,showHistory};
+ return {open(){if(!dialog.open)dialog.showModal();render();},requestSync,sync,restore,showHistory,refreshTrash:async()=>{if(!user||stopping)return;if(inflight)await inflight;await sync(false);}};
 }
