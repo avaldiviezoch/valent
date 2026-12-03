@@ -76,3 +76,6 @@ Registro cronológico de trabajo y continuidad, obligatorio al cerrar cada bloqu
 - 1942a86: implementación del rediseño y QA local documentado.
 - El recurso generado assets/hero.js contiene shaders GLSL de Three con espacios upstream; se marca generado y sin diff textual para revisar hero.mjs/lockfile/licencia como fuente. No se altera manualmente el bundle ni los shaders para satisfacer formato.
 - npm test y npm run build correctos; sin IDs duplicados en HTML. Modelo y storage mantienen diff vacío contra DEV. Publicación estable retenida por QA remoto crítico pendiente.
+
+### Entrega de revisión y siguiente comprobación
+PR [#30](https://github.com/avaldiviezoch/valent/pull/30) creado como draft hacia editor/auth-respaldo-privado, head de implementación/documentación 3eba1a5. Main sigue 51b8e26 y PR #29 permanece separado. Vista previa local :18832 disponible; origen de QA contiene únicamente fixtures ficticios. Para continuar pruebas remotas hace falta acceso interactivo a una cuenta de prueba, sin contraseñas en chat/Git. No se declara prueba autenticada aprobada ni publicación estable.
