@@ -1,4 +1,4 @@
-// Remote backup is opt-in. Never modify or delete local records.
+// Account-scoped sync; local commits remain the first durable write.
 import {validate,copy,uid} from './core.mjs';
 const URL='https://ytdrvkofxshnnpliawlv.supabase.co';
 const PUBLISHABLE_KEY="sb_publishable_dp3FXPH76TOms4g2VkvyrA_7iA6sBh_";
@@ -8,7 +8,7 @@ function sameJSON(a,b){return JSON.stringify(canonical(a))===JSON.stringify(cano
 async function verifiedBackup(client,owner,id,payload){
  let result;try{result=await client.from('arch_projects').insert({id,data:payload});}catch{result={error:true};}
  const read=await client.from('arch_projects').select('id,owner_id,revision,data,deleted').eq('id',id).eq('owner_id',owner).single();
- if(read.error||!read.data||read.data.id!==id||read.data.owner_id!==owner||read.data.revision!==1||read.data.deleted||!sameJSON(read.data.data,payload))throw Error(result.error?'No se confirmó el envío. Actualiza la lista antes de reintentar; el plano local permanece intacto.':'El envío no pudo verificarse. Revisa la lista de respaldos; no se modificó tu plano local.');
+ if(read.error||!read.data||read.data.id!==id||read.data.owner_id!==owner||read.data.revision<1||read.data.deleted||!sameJSON(read.data.data,payload))throw Error(result.error?'No se confirmó el envío. Actualiza la lista antes de reintentar; el plano local permanece intacto.':'El envío no pudo verificarse. Revisa la lista de respaldos; no se modificó tu plano local.');
  return read.data;
 }
 export {sameJSON,verifiedBackup};
@@ -17,57 +17,122 @@ async function getClient(){
  if(!clientPromise)clientPromise=import(SDK).then(({createClient})=>createClient(URL,PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}})).catch(()=>{clientPromise=null;throw Error('No se pudo conectar con el servicio de nube. Puedes seguir usando el editor local.');});
  return clientPromise;
 }
-export function mountCloud({getSnapshot,restoreCopy}){
- const $=id=>document.getElementById(id),dialog=$('cloudDialog'),form=$('cloudLogin'),list=$('cloudList'),message=$('cloudMessage');
- let client=null,user=null,busy=false;
- function status(text){message.textContent=text;}
+
+export function syncDecision(local,remote){
+ if(!local)return 'pull';
+ if(!remote)return local.cloudRevision!=null?'conflict':local.deleted?'skip':'insert';
+ if(sameJSON(local.data,remote.data)&&!!local.deleted===!!remote.deleted)return 'ack';
+ if(local.cloudRevision==null)return 'conflict';
+ if(local.cloudRevision===remote.revision)return 'push';
+ if(local.cloudRevision<remote.revision&&local.cloudLocalRevision===local.revision)return 'pull';
+ return 'conflict';
+}
+async function readRemote(client,owner,id){
+ const r=await client.from('arch_projects').select('*').eq('id',id).eq('owner_id',owner).maybeSingle();
+ if(r.error)throw Error('No se pudo verificar la revisión remota.');
+ return r.data;
+}
+export async function verifiedUpdate(client,owner,local,remote){
+ try{await client.from('arch_projects').update({data:local.data,deleted:!!local.deleted}).eq('id',local.id).eq('owner_id',owner).eq('revision',remote.revision);}catch{}
+ const current=await readRemote(client,owner,local.id);
+ if(!current||current.owner_id!==owner||current.revision<remote.revision||!!current.deleted!==!!local.deleted||!sameJSON(current.data,local.data))throw Error('Conflicto o conexión interrumpida; se conserva la versión local.');
+ return current;
+}
+async function listRemote(client,owner){
+ const rows=[];
+ for(let from=0;;from+=100){
+  const r=await client.from('arch_projects').select('*').eq('owner_id',owner).order('id',{ascending:true}).range(from,from+99);
+  if(r.error)throw Error('No se pudo consultar la nube.');
+  rows.push(...r.data);if(r.data.length<100)return rows;
+ }
+}
+export function mountCloud({local,prepareOwner,activeId,applyActive,refreshProjects}){
+ const $=id=>document.getElementById(id),dialog=$('cloudDialog'),form=$('cloudLogin'),message=$('cloudMessage');
+ let client=null,user=null,busy=false,inflight=null,timer=null,poll=null,stopping=false;
+ function status(text){message.textContent=text;$('cloudState').textContent=text;}
  function render(){
   form.hidden=!!user;$('cloudAccount').hidden=!user;$('cloudEmail').textContent=user?.email||'';
-  $('cloudLoginButton').disabled=busy;$('cloudBackup').disabled=busy||!user;$('cloudRefresh').disabled=busy||!user;$('cloudLogout').disabled=busy||!user;$('cloudClose').disabled=busy;
-  list.querySelectorAll('button').forEach(b=>b.disabled=busy||!user);
-  if(!user)list.replaceChildren();
+  $('cloudOpen').textContent=user?'Cuenta':'Iniciar sesión';
+  $('cloudLoginButton').disabled=busy;$('cloudRefresh').disabled=busy||!user;$('cloudLogout').disabled=busy||!user;$('cloudClose').disabled=busy;
  }
  async function run(action){if(busy)return;busy=true;render();try{await action();}catch(e){status(e.message||'No se pudo completar la operación de nube.');}finally{busy=false;render();}}
  async function confirmedUser(){
-  if(!client||!user)throw Error('Inicia sesión para acceder a los respaldos.');
+  if(!client||!user||stopping)throw Error('Inicia sesión para sincronizar.');
   const r=await client.auth.getUser();
-  if(r.error||!r.data.user||r.data.user.id!==user.id||r.data.user.is_anonymous){user=null;render();throw Error('La sesión no se pudo verificar. Inicia sesión nuevamente.');}
+  if(r.error||!r.data.user||r.data.user.id!==user.id||r.data.user.is_anonymous)throw Error('Nube pendiente · sesión o conexión no verificadas.');
   return r.data.user;
  }
- async function refresh(){
-  const u=await confirmedUser();
-  const {data,error}=await client.from('arch_projects').select('id,name:data->>name,revision,updated_at').eq('owner_id',u.id).eq('deleted',false).order('updated_at',{ascending:false}).limit(100);
-  if(error)throw Error('No se pudo consultar tus respaldos. Los planos locales no se modificaron.');
-  list.replaceChildren();
-  if(!data.length){list.textContent='Todavía no tienes respaldos en la nube.';return;}
-  if(data.length===100){const hint=document.createElement('p');hint.textContent='Se muestran los 100 respaldos más recientes.';list.append(hint);}
-  for(const r of data){
-   const row=document.createElement('div');row.className='projectRow';
-   const desc=document.createElement('div');desc.className='desc';const title=document.createElement('strong');title.textContent=r.name||'Plano';const small=document.createElement('small');small.textContent='Revisión '+r.revision+' · '+new Date(r.updated_at).toLocaleString('es-PE');desc.append(title,small);
-   const button=document.createElement('button');button.type='button';button.textContent='Recuperar como copia local';button.onclick=()=>run(async()=>{
-    if(!confirm('¿Recuperar este respaldo como un nuevo proyecto local? El plano actual se conservará.'))return;
-    const owner=await confirmedUser();const result=await client.from('arch_projects').select('id,owner_id,data').eq('id',r.id).eq('owner_id',owner.id).eq('deleted',false).single();
-    if(result.error||!result.data||result.data.owner_id!==owner.id)throw Error('No se pudo recuperar el respaldo.');
-    const snapshot=validate(copy(result.data.data));await restoreCopy(snapshot);status('Respaldo recuperado como proyecto local independiente. El original remoto y el plano anterior se conservan.');
-   });row.append(desc,button);list.append(row);
+ async function syncOnce(allowActive){
+  const owner=(await confirmedUser()).id;status('Sincronizando…');
+  const remotes=await listRemote(client,owner),byId=new Map(remotes.map(r=>[r.id,r]));
+  const rows=[...await local.list(false),...await local.list(true)];
+  let conflicts=0,pending=0,errors=0;
+  const report=()=>status(conflicts?'Nube: '+conflicts+' conflicto(s) · copias conservadas':errors||pending?'Nube pendiente · datos locales conservados':'Sincronizado');
+  const active=activeId();
+  for(let row of rows){
+   if(stopping||user?.id!==owner)return;
+   if(row.cloudOwner&&row.cloudOwner!==owner||row.deleted&&!row.cloudOwner)continue;
+   // The implicit blank starter on a new device must not duplicate real projects.
+   if(!row.cloudOwner&&remotes.length&&row.revision===0&&row.data.name==='Mi vivienda'&&['walls','doors','windows','floors','labels','objects','dimensions'].every(k=>!row.data[k]?.length))continue;
+   const remote=byId.get(row.id);byId.delete(row.id);
+   try{
+    row=await local.claim(row.id,owner);if(!row){conflicts++;continue;}
+    const decision=syncDecision(row,remote);
+    if(decision==='skip')continue;
+    if(decision==='conflict'){conflicts++;continue;}
+    if(decision==='pull'){
+     if(row.id===active&&!allowActive){pending++;continue;}
+     const valid={...remote,data:validate(copy(remote.data))};
+     if(!sameJSON(valid.data,remote.data)){conflicts++;continue;}
+     const updated=await local.pull(valid,owner,row);
+     if(!updated){pending++;continue;}
+     if(row.id===active)await applyActive(updated);
+     continue;
+    }
+    const payload=validate(copy(row.data));
+    if(!sameJSON(payload,row.data)){conflicts++;continue;}
+    let confirmed=remote;
+    if(decision==='insert')confirmed=await verifiedBackup(client,owner,row.id,payload);
+    if(decision==='push')confirmed=await verifiedUpdate(client,owner,row,remote);
+    if(!await local.ack(row.id,owner,row.revision,confirmed.revision))pending++;
+   }catch{errors++;}
   }
+  for(const remote of byId.values()){
+   if(stopping||user?.id!==owner)return;
+   try{const valid={...remote,data:validate(copy(remote.data))};if(!sameJSON(valid.data,remote.data)||!await local.pull(valid,owner,null))conflicts++;}catch{errors++;}
+  }
+  report();await refreshProjects();
  }
+ function sync(allowActive=false){
+  if(!user||stopping)return Promise.resolve();
+  if(inflight)return inflight;
+  inflight=syncOnce(allowActive).catch(e=>status(e.message||'Nube pendiente · datos locales conservados')).finally(()=>{inflight=null;});
+  return inflight;
+ }
+ function requestSync(){
+  if(!user||stopping)return;
+  clearTimeout(timer);timer=setTimeout(()=>sync(),900);
+ }
+ function startPoll(){clearInterval(poll);poll=setInterval(()=>sync(),20000);window.addEventListener('online',requestSync);}
+ function stopPoll(){clearTimeout(timer);clearInterval(poll);window.removeEventListener('online',requestSync);}
  form.onsubmit=e=>{e.preventDefault();const email=$('cloudLoginEmail').value.trim(),password=$('cloudPassword').value;$('cloudPassword').value='';run(async()=>{
   status('Verificando acceso…');client=await getClient();
   const r=await client.auth.signInWithPassword({email,password});
-  if(r.error||!r.data.user||r.data.user.is_anonymous){user=null;throw Error('No se pudo iniciar sesión. Revisa las credenciales o solicita al administrador habilitar tu cuenta.');}
-  user=r.data.user;render();status('Sesión iniciada. El plano permanece local hasta que crees un respaldo.');await refresh();
+  if(r.error||!r.data.user||r.data.user.is_anonymous){user=null;throw Error('No se pudo iniciar sesión. Revisa tus credenciales.');}
+  try{await prepareOwner(r.data.user.id);}catch(e){await client.auth.signOut({scope:'local'});throw e;}
+  user=r.data.user;stopping=false;render();await sync(true);startPoll();
+  dialog.close();
  });};
- $('cloudBackup').onclick=()=>run(async()=>{
-  const snapshot=validate(copy(await getSnapshot()));
-  if(!confirm('¿Crear un respaldo nuevo de «'+snapshot.name+'» en tu cuenta? No sustituirá otros respaldos.'))return;
-  const u=await confirmedUser();status('Enviando y verificando respaldo…');await verifiedBackup(client,u.id,uid(),snapshot);status('Respaldo confirmado mediante lectura remota. El plano local se conserva.');await refresh();
+ $('cloudRefresh').onclick=()=>run(async()=>{if(inflight)await inflight;await sync(true);});
+ $('cloudLogout').onclick=()=>run(async()=>{
+  stopping=true;stopPoll();if(inflight)await inflight;
+  const r=await client.auth.signOut({scope:'local'});
+  if(r.error){stopping=false;startPoll();throw Error('No se pudo cerrar sesión. Intenta de nuevo.');}
+  user=null;await prepareOwner(null);status('Modo local');dialog.close();
  });
- $('cloudRefresh').onclick=()=>run(async()=>{await refresh();status('Lista actualizada.');});
- $('cloudLogout').onclick=()=>run(async()=>{const r=await client.auth.signOut({scope:'local'});if(r.error)throw Error('No se pudo confirmar el cierre de sesión. Cierra la pestaña para descartar la sesión en memoria.');user=null;list.replaceChildren();status('Sesión cerrada. Tus proyectos locales se conservan.');});
  $('cloudClose').onclick=()=>{if(!busy)dialog.close();};
  dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
  dialog.addEventListener('close',()=>{$('cloudPassword').value='';});
  render();
- return {open(){if(!dialog.open)dialog.showModal();render();}};
+ return {open(){if(!dialog.open)dialog.showModal();render();},requestSync,sync};
 }
