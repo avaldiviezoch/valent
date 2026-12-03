@@ -16,8 +16,8 @@ Las pruebas previas están documentadas por Codex en DIAGNOSTICO.md y V3.md. No 
 Autorizado 2026-12-03. Mantener V3.2 de producción y priorizar protección de planos sobre nuevas herramientas.
 - [x] DB-001 Crear proyecto independiente en Supabase.
 - [x] DB-002 Crear tablas privadas, historial y RLS; pruebas SQL con rollback y analizador de seguridad sin alertas.
-- [ ] AUTH-001 Configurar método recuperable de acceso y probar dos cuentas reales; conservar modo local.
-- [ ] DB-003 Adaptador remoto, copia explícita de planos locales y confirmación de recuperación.
+- [ ] AUTH-001 Acceso correo/contraseña implementado en rama de prueba; alta de usuarios desde Auth Dashboard, pendientes sesión real, configuración de recuperación y dos cuentas.
+- [ ] DB-003 Respaldo explícito y recuperación como copia local implementados en rama de prueba; verificación con mocks correcta, pendiente API/navegador. No sincroniza aún.
 - [ ] DB-004 Guardado remoto con revisión esperada, cola offline, estado de sincronización, conflictos, recuperación de historial y exportación JSON.
 - [ ] QA-001 Pruebas API/navegador, recarga, dos cuentas/dispositivos, logout, pérdida de conexión y regresión local. Publicar únicamente tras validar.
 
