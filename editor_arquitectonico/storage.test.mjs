@@ -13,3 +13,27 @@ await assert.rejects(DB.save(db,r.id,blank('No resucitar'),revision),/otra pesta
 await DB.remove(db,r.id,false);assert.equal((await DB.list(db)).length,1);assert.equal((await DB.snapshots(db,r.id)).length,12);
 db.close();const reopened=await DB.openDB();assert.equal((await DB.get(reopened,r.id)).data.name,'Rev 14');reopened.close();
 console.log('PASS IndexedDB: transacciones, 12 revisiones, rechazo de conflicto, papelera, restauración y reapertura.');
+
+const syncDb=await DB.openDB();
+const legacy=await DB.get(syncDb,r.id);assert.equal(legacy.data.name,'Rev 14');
+assert.equal(legacy.cloudOwner,undefined);
+const claimed=await DB.claimCloud(syncDb,r.id,'account-a');assert.equal(claimed.cloudOwner,'account-a');
+assert.equal(await DB.claimCloud(syncDb,r.id,'account-b'),null);
+assert.equal((await DB.acknowledgeCloud(syncDb,r.id,'account-a',claimed.revision,1)).cloudRevision,1);
+const editedRevision=await DB.save(syncDb,r.id,blank('Edición local'),claimed.revision);
+const edited=await DB.get(syncDb,r.id);assert.equal(edited.cloudOwner,'account-a');assert.equal(edited.cloudRevision,1);assert.equal(edited.cloudLocalRevision,claimed.revision);
+const remote={id:r.id,owner_id:'account-a',revision:2,data:blank('Cambio remoto'),deleted:false,updated_at:new Date().toISOString()};
+assert.equal(await DB.applyRemote(syncDb,remote,'account-a',edited),null);
+assert.equal((await DB.get(syncDb,r.id)).data.name,'Edición local');
+assert.equal(await DB.acknowledgeCloud(syncDb,r.id,'account-b',editedRevision,2),null);
+const ack=await DB.acknowledgeCloud(syncDb,r.id,'account-a',editedRevision,2);
+const pulled=await DB.applyRemote(syncDb,{...remote,revision:3},'account-a',ack);
+assert.equal(pulled.data.name,'Cambio remoto');assert.equal(pulled.cloudRevision,3);
+assert.equal(pulled.cloudLocalRevision,pulled.revision);assert.equal((await DB.snapshots(syncDb,r.id)).length,12);
+assert.equal(await DB.applyRemote(syncDb,{...remote,revision:4},'account-a',ack),null);
+DB.setCloudOwner('account-b');assert.equal((await DB.list(syncDb)).some(x=>x.id===r.id),false);
+const second=await DB.create(syncDb,blank('Cuenta B'));assert.equal(second.cloudOwner,'account-b');
+DB.setCloudOwner('account-a');assert.equal((await DB.list(syncDb)).some(x=>x.id===second.id),false);
+DB.setCloudOwner(null);assert.equal((await DB.list(syncDb)).some(x=>x.id===r.id),true);
+syncDb.close();
+console.log('PASS metadata de nube: conservación de registros, propietario, revisión, conflicto y separación por cuenta.');
