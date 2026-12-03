@@ -232,6 +232,7 @@ async function loadRecord(id){loadingId=id;try{const r=await DB.get(db,id);if(!r
 $('newProject').onclick=async()=>{try{await flush();const n=await askName('Nuevo proyecto','Mi vivienda');if(!n?.trim())return;const r=await DB.create(db,G.blank(n.trim().slice(0,150)));await loadRecord(r.id);$('projectDialog').close();}catch(e){$('projectError').textContent=e.message;}};
 $('copyCurrent').onclick=async()=>{try{if(!db)throw Error('IndexedDB no está disponible. Exporta JSON.');await serial;const d=G.copy(data);d.name+=' · copia';const r=await DB.create(db,d);clearEmergency();await loadRecord(r.id);$('projectError').textContent='';await projectRows();}catch(e){$('projectError').textContent=e.message;}};
 $('revisions').onclick=async()=>{try{if(!db||!record)return;const revisions=await DB.snapshots(db,record.id);$('projectList').replaceChildren();if(!revisions.length)$('projectList').textContent='Aún no hay revisiones anteriores.';for(const r of revisions){const div=document.createElement('div');div.className='projectRow';const label=document.createElement('span');label.textContent='Revisión '+r.revision+' · '+new Date(r.updated).toLocaleString('es-PE');const b=document.createElement('button');b.textContent='Recuperar como proyecto nuevo';b.onclick=async()=>{try{await flush();const d=G.validate(r.data);d.name+=' · recuperado';const rec=await DB.create(db,d);await loadRecord(rec.id);$('projectDialog').close();}catch(e){$('projectError').textContent=e.message;}};div.append(label,b);$('projectList').append(div);}}catch(e){$('projectError').textContent=e.message;}};
+$('cloudHistoryOpen').onclick=async()=>{try{await flush();if(!record)throw Error('Abre un proyecto primero.');const current=await DB.get(db,record.id);if(!current?.cloudOwner||current.cloudOwner!==accountOwner||current.cloudRevision==null)throw Error('El proyecto aún no tiene una revisión remota confirmada.');const panel=await ensureCloudPanel();await panel.showHistory(current.id,current.data.name);}catch(e){$('projectError').textContent=e.message;}};
 function download(name,blob){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 function filename(ext){return data.name.replace(/[^\p{L}\p{N}_-]/gu,'_').slice(0,80)+'.'+ext;}
 $('json').onclick=()=>download(filename('json'),new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
@@ -259,7 +260,7 @@ let cloudPanel,cloudPanelPromise;
 DB.onChange(()=>{cloudPanel?.requestSync();});
 async function ensureCloudPanel(){
  if(cloudPanel)return cloudPanel;
- if(!cloudPanelPromise)cloudPanelPromise=import('./cloud.mjs?v=3.2.4-dev').then(({mountCloud})=>cloudPanel=mountCloud({
+ if(!cloudPanelPromise)cloudPanelPromise=import('./cloud.mjs?v=3.2.5-dev').then(({mountCloud})=>cloudPanel=mountCloud({
   local:{
    list:trash=>{if(!db)throw Error('IndexedDB no disponible');return DB.list(db,trash);},
    claim:(id,owner)=>DB.claimCloud(db,id,owner),
@@ -275,6 +276,8 @@ async function ensureCloudPanel(){
   },
   flushLocal:async()=>{await flush();if(dirty||failed)throw Error('Guarda una copia o exporta JSON antes de resolver.');},
   openFork:async fork=>{await loadRecord(fork.id);},
+  restoreHistory:async (snapshot,revision,owner)=>{await flush();if(accountOwner!==owner)throw Error('La cuenta cambió.');const d=G.validate(snapshot);const suffix=' · revisión '+revision;d.name=d.name.slice(0,150-suffix.length)+suffix;const rec=await DB.create(db,d);await loadRecord(rec.id);if($('projectDialog').open)$('projectDialog').close();},
+  downloadHistory:(snapshot,revision)=>download(snapshot.name.replace(/[^\p{L}\p{N}_-]/gu,'_').slice(0,70)+'_rev_'+revision+'.json',new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'})),
   activeId:()=>loadingId||record?.id,
   applyActive:async updated=>{if(record?.id!==updated.id)return;await flush();if(updated.deleted){const rows=await DB.list(db);const rec=rows[0]||await DB.create(db,G.blank());await loadRecord(rec.id);}else await loadRecord(updated.id);},
   refreshProjects:async()=>{if($('projectDialog').open&&$('cloudDialog').open)await projectRows();}
