@@ -37,3 +37,22 @@ DB.setCloudOwner('account-a');assert.equal((await DB.list(syncDb)).some(x=>x.id=
 DB.setCloudOwner(null);assert.equal((await DB.list(syncDb)).some(x=>x.id===r.id),true);
 syncDb.close();
 console.log('PASS metadata de nube: conservación de registros, propietario, revisión, conflicto y separación por cuenta.');
+
+const conflictDb=await DB.openDB();DB.setCloudOwner('account-a');
+const original=await DB.create(conflictDb,blank('Conflicto QA'));
+const base=await DB.acknowledgeCloud(conflictDb,original.id,'account-a',0,1);
+await DB.save(conflictDb,original.id,blank('Edicion local'),0);
+const divergent=await DB.get(conflictDb,original.id);
+const other={id:original.id,owner_id:'account-a',data:blank('Edicion remota'),revision:2,deleted:false,updated_at:new Date().toISOString()};
+assert.equal(await DB.preserveConflict(conflictDb,other,'account-a',base),null);
+assert.equal(await DB.preserveConflict(conflictDb,{...other,owner_id:'account-b'},'account-a',divergent),null);
+const both=await DB.preserveConflict(conflictDb,other,'account-a',divergent);
+assert(both);assert.notEqual(both.fork.id,original.id);
+assert.equal(both.fork.data.name,'Edicion local · conflicto local');
+assert.equal(both.original.data.name,'Edicion remota');
+assert.equal(both.original.cloudRevision,2);
+assert.equal(both.original.cloudLocalRevision,both.original.revision);
+assert.equal((await DB.snapshots(conflictDb,original.id))[0].data.name,'Edicion local');
+assert.equal(await DB.preserveConflict(conflictDb,other,'account-a',divergent),null);
+assert.equal((await DB.get(conflictDb,both.fork.id)).cloudOwner,'account-a');
+DB.setCloudOwner(null);conflictDb.close();
