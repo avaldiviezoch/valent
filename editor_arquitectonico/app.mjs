@@ -253,4 +253,13 @@ async function boot(){document.body.classList.add('loading');if(innerWidth<760)d
 for(const key of keys){const stored=localStorage.getItem(key);if(!stored)continue;try{const recovery=JSON.parse(stored),restored=G.validate(recovery.data),existing=recovery.id?await DB.get(db,recovery.id):null;if(!existing||JSON.stringify(existing.data)!==JSON.stringify(restored)){restored.name+=' · recuperación';const r=await DB.create(db,restored);await loadRecord(r.id);recovered++;}if(localStorage.getItem(key)===stored)localStorage.removeItem(key);}catch(e){notice('Hay una copia de emergencia que no se pudo recuperar: '+e.message);}}if(recovered)notice('Se recuperaron '+recovered+' proyectos con cambios pendientes como copias independientes.');
 
  }catch(e){db=null;record=null;saveState('Sin almacenamiento local','error');notice('No se pudo abrir IndexedDB: '+e.message+'. Puedes dibujar y exportar JSON, pero no hay guardado automático.');refresh();}finally{document.body.classList.remove('loading');setMode('select');}}
+// Load cloud only on request; local boot never depends on network.
+let cloudPanel;
+$('cloudOpen').onclick=async()=>{const button=$('cloudOpen');button.disabled=true;try{
+ if(!cloudPanel){const {mountCloud}=await import('./cloud.mjs?v=3.2.1-dev');cloudPanel=mountCloud({
+  getSnapshot:async()=>{await flush();if(!db||!record)throw Error('No hay un proyecto local guardado. Exporta JSON antes de continuar.');return G.copy(data);},
+  restoreCopy:async snapshot=>{await flush();if(!db)throw Error('IndexedDB no está disponible.');const rec=await DB.create(db,G.validate(snapshot));await loadRecord(rec.id);await projectRows();}
+ });}
+ cloudPanel.open();
+ }catch(e){$('projectError').textContent='No se pudo abrir los respaldos: '+e.message;}finally{button.disabled=false;}};
 boot();
