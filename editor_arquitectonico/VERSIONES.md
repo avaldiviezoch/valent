@@ -63,3 +63,6 @@ Añadida opción recordar sesión, restauración tras inicio local, verificació
 
 ### V3.2.4 DEV — resolución de conflictos (no publicada)
 Detección y resolución asistida de divergencias, separación transaccional de versión local y remota, preservación de historial, sin cambiar esquema IndexedDB ni diseño general. Pruebas simuladas superadas; QA real pendiente.
+
+### V3.2.5 DEV — Historial remoto (no publicada)
+Consulta paginada, descarga JSON y recuperación independiente de revisiones de Supabase. Validación de propietario y JSON, conservación del original y cierre ante pérdida de sesión. Pruebas simuladas aprobadas; QA real pendiente.
