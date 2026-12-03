@@ -1,0 +1,35 @@
+# Bitácora de desarrollo — Editor arquitectónico
+
+Registro cronológico de trabajo y continuidad, obligatorio al cerrar cada bloque. No sustituye a VERSIONES.md (versiones), ROADMAP.md (prioridades), DIAGNOSTICO.md (evidencia), ARQUITECTURA.md (contratos) ni REGLAS_NO_NEGOCIABLES.md (protecciones). Añadir entradas nuevas sin borrar las anteriores. Separar implementado, verificado y pendiente. No incluir credenciales, tokens, identificadores de planos reales ni geometría privada.
+
+## 2026-12-03 — Bloque de persistencia remota
+
+- Producción: V3.2, URL estable https://avaldiviezoch.github.io/valent/editor_arquitectonico/.
+- Desarrollo: rama `editor/auth-respaldo-privado`, PR [#29](https://github.com/avaldiviezoch/valent/pull/29), borrador; candidato V3.2.2 DEV. Base del bloque: `cbd0a05793cb119f3206a1e532bf145bdf1e9805`.
+- Se creó Supabase exclusivo, con cuenta permanente y RLS por propietario, historial inmutable y protección de borrado. No tocar otros proyectos.
+- El usuario rechazó el respaldo manual: al iniciar sesión, todos sus proyectos deben guardarse automáticamente. Se implementó sincronización, conservando IndexedDB y UUID estable.
+- QA real: usuario confirmó login, sincronización inicial y recuperación del plano desde navegador independiente. Consulta SQL confirmó dos proyectos, y luego una nueva revisión del mismo proyecto sin duplicado; historial previo intacto. La actualización no apareció de inmediato en consultas iniciales: latencia exacta y causa no establecidas.
+- Pruebas simuladas del módulo remoto: 72 comprobaciones correctas. Pruebas nuevas de IndexedDB aún no ejecutadas en Node; npm test completo pendiente.
+- Incidencia de QA local: servidores previos servían otra aplicación de la raíz. Se resolvió mediante clon DEV verificado y servidor puerto 18767, URL con subcarpeta editor_arquitectonico. Reutilizar el mismo origen y carpeta; no borrar almacenamiento.
+- Usuario está trabajando y aplazó expresamente la prueba offline; no exigir que desconecte Internet ahora.
+- Solicitud adicional: crear una bitácora independiente de los demás MD y mantenerla actualizada.
+
+## Pendientes activos y punto de reanudación
+
+| ID | Actividad | Estado |
+| --- | --- | --- |
+| QA-OFFLINE-01 | Guardar un proyecto ficticio con Internet; desconectar, editar y comprobar IndexedDB; reconectar sin recargar y verificar misma fila, revisión e historial remoto. | Aplazado a petición del usuario; retomar cuando no esté trabajando. |
+| AUTH-002 | Sesión persistente opcional en navegador personal, restauración verificada, cierre de sesión. | Siguiente desarrollo, todavía no verificado. |
+| AUTH-003 | Recuperación de contraseña y segunda cuenta; verificar que no se suban proyectos de otra cuenta. | Pendiente |
+| DB-005 | Conflictos divergentes entre equipos; conservar originales y ofrecer resolución asistida. | Pendiente |
+| QA-002 | Papelera, restauración, desconexión, reintentos, latencia, npm test y regresiones visuales/exportación. | Pendiente |
+| RELEASE-01 | Revisar diff, proteger producción, cerrar QA y publicar en URL habitual. | Bloqueado por QA pendiente |
+| EA-001 | Selección múltiple/copiar/pegar del roadmap CAD. | Posterior al bloque de persistencia |
+
+### Cómo retomar
+
+1. Leer AGENTS.md y los MD de reglas, arquitectura, diseño, roadmap, versiones, diagnóstico y esta bitácora.
+2. Verificar HEAD remoto y alcance del PR #29.
+3. Continuar AUTH-002 sin eliminar registros ni cambiar la versión de IndexedDB.
+4. Cuando el usuario pueda, realizar QA-OFFLINE-01. Usar proyecto ficticio `PRUEBA_OFFLINE`: un muro con conexión y dos más sin conexión; comprobar tres muros sincronizados al volver Internet. No modificar su plano principal.
+5. Registrar cada resultado con fecha, evidencia y próximo paso. No publicar en main mientras falten pruebas críticas.
