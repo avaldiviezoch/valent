@@ -255,10 +255,11 @@ for(const key of keys){const stored=localStorage.getItem(key);if(!stored)continu
 
  }catch(e){db=null;record=null;saveState('Sin almacenamiento local','error');notice('No se pudo abrir IndexedDB: '+e.message+'. Puedes dibujar y exportar JSON, pero no hay guardado automático.');refresh();}finally{document.body.classList.remove('loading');setMode('select');}}
 // Local boot never depends on cloud. Every committed IndexedDB change requests sync when signed in.
-let cloudPanel;
+let cloudPanel,cloudPanelPromise;
 DB.onChange(()=>{cloudPanel?.requestSync();});
-$('cloudOpen').onclick=async()=>{const button=$('cloudOpen');button.disabled=true;try{
- if(!cloudPanel){const {mountCloud}=await import('./cloud.mjs?v=3.2.2-dev');cloudPanel=mountCloud({
+async function ensureCloudPanel(){
+ if(cloudPanel)return cloudPanel;
+ if(!cloudPanelPromise)cloudPanelPromise=import('./cloud.mjs?v=3.2.3-dev').then(({mountCloud})=>cloudPanel=mountCloud({
   local:{
    list:trash=>{if(!db)throw Error('IndexedDB no disponible');return DB.list(db,trash);},
    claim:(id,owner)=>DB.claimCloud(db,id,owner),
@@ -273,7 +274,9 @@ $('cloudOpen').onclick=async()=>{const button=$('cloudOpen');button.disabled=tru
   activeId:()=>loadingId||record?.id,
   applyActive:async updated=>{if(record?.id!==updated.id)return;await flush();if(updated.deleted){const rows=await DB.list(db);const rec=rows[0]||await DB.create(db,G.blank());await loadRecord(rec.id);}else await loadRecord(updated.id);},
   refreshProjects:async()=>{if($('projectDialog').open&&$('cloudDialog').open)await projectRows();}
- });}
- cloudPanel.open();
- }catch(e){$('cloudState').textContent='No se pudo abrir la cuenta: '+e.message;}finally{button.disabled=false;}};
-boot();
+ })).catch(e=>{cloudPanelPromise=null;throw e;});
+ return cloudPanelPromise;
+}
+$('cloudOpen').onclick=async()=>{const button=$('cloudOpen');button.disabled=true;try{(await ensureCloudPanel()).open();}
+ catch(e){$('cloudState').textContent='No se pudo abrir la cuenta: '+e.message;}finally{button.disabled=false;}};
+boot().then(async()=>{if(db){try{const panel=await ensureCloudPanel();await panel.restore();}catch(e){$('cloudState').textContent='Modo local · nube no disponible';}}});
