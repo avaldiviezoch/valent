@@ -28,6 +28,6 @@ Antes de cualquier cambio leer [REGLAS_NO_NEGOCIABLES.md](REGLAS_NO_NEGOCIABLES.
 ## Cambio de alcance autorizado: persistencia remota
 - Primero almacenamiento seguro, después EA-001. Proyecto Supabase independiente y exclusivo: ytdrvkofxshnnpliawlv. Nunca tocar el proyecto inmobiliario ni MGD.
 - Cuenta recuperable para acceso remoto; no usar sesiones anónimas como respaldo definitivo. Mantener modo local sin cuenta y exportación JSON.
-- No subir planos locales de oficio, ni borrarlos por iniciar/cerrar sesión. Mostrar qué se copia, verificar recuperación remota y conservar originales.
+- El usuario autorizó sincronización automática de sus proyectos al iniciar sesión (2026-12-03). Informar en el formulario que los locales sin cuenta se vinculan; nunca subir proyectos asociados a otra cuenta ni borrarlos por iniciar/cerrar sesión.
 - Permisos RLS por propietario, claves públicas exclusivamente en frontend, sin contraseñas/secretos en Git. Control de revisión y conflictos; sin sobrescritura silenciosa.
 - Los estados de guardado local y remoto deben distinguirse. No afirmar sincronización o recuperación sin prueba real con dos cuentas/dispositivos. Consultar ARQUITECTURA.md y ROADMAP.md.
