@@ -46,3 +46,24 @@ export function applyRemote(db,remote,owner,expected=null){
  const next={...old,id:remote.id,data:copy(remote.data),revision,deleted:!!remote.deleted,updated:Date.parse(remote.updated_at)||Date.now(),cloudOwner:owner,cloudRevision:remote.revision,cloudLocalRevision:revision};s.put(next);return next;
  });
 }
+
+// Resolve a divergent project atomically: retain the exact local payload as a new
+// project, archive the original locally, then install the verified remote revision.
+// Never write to the original remote row as part of conflict resolution.
+export async function preserveConflict(db,remote,owner,expected){
+ if(!expected||remote.id!==expected.id||remote.owner_id!==owner||expected.cloudOwner!==owner||!Number.isSafeInteger(remote.revision)||remote.revision<1)return null;
+ const result=await cloudRecord(db,remote.id,(old,s,snap)=>{
+  if(!old||old.cloudOwner!==owner||old.revision!==expected.revision||old.cloudRevision!==expected.cloudRevision||old.cloudLocalRevision!==expected.cloudLocalRevision)return null;
+  const revision=old.revision+1;
+  const fork={id:uid(),revision:0,updated:Date.now(),data:copy(old.data),cloudOwner:owner,conflictOrigin:{id:old.id,localRevision:old.revision,remoteRevision:remote.revision,wasDeleted:!!old.deleted}};
+  fork.data.name=(String(old.data.name).slice(0,126)+' · conflicto local').trim();
+  // add, not put: an ID collision aborts the whole transaction.
+  s.add(fork);
+  snap.put({key:old.id+':'+old.revision,project:old.id,...copy(old)});
+  const all=snap.getAll();all.onsuccess=()=>all.result.filter(x=>x.project===old.id).sort((a,b)=>b.revision-a.revision).slice(12).forEach(x=>snap.delete(x.key));
+  const original={...old,data:copy(remote.data),revision,deleted:!!remote.deleted,updated:Date.parse(remote.updated_at)||Date.now(),cloudOwner:owner,cloudRevision:remote.revision,cloudLocalRevision:revision};
+  s.put(original);return {fork,original};
+ });
+ if(result)changed(result.fork.id);
+ return result;
+}
