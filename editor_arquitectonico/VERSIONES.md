@@ -41,6 +41,10 @@ Fase 0 aprobada y nuevo alcance autorizado por el usuario. Interfaz CAD compacta
 - Misma geometría y acotación en SVG, PNG y PDF. Sin módulos funcionales nuevos, servicios externos ni cambios de interfaz.
 - Referencias: [AutoCAD: ajuste de texto](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-17FAE4A5-34C7-4D87-BFC5-E3791C083E73.htm) y [Wall Cleanup](https://help.autodesk.com/cloudhelp/2020/ENU/AutoCAD-Architecture/files/GUID-A5F21978-FC03-4CFA-95F1-C027177A7A25.htm).
 
+### Fundamentos documentales — 2026-12-03 (sin incremento de versión funcional)
+
+Se incorporan reglas permanentes adaptadas de MGD: cero pérdida de datos, causa raíz sin parches, fuente única, simplicidad, aislamiento por proyecto, QA técnico/funcional/exploratorio, rama DEV y PR. Se amplía AGENTS.md y se crean REGLAS_NO_NEGOCIABLES.md, ARQUITECTURA.md, DISENO.md y ROADMAP.md. No se modifica código, almacenamiento, configuración Pages ni otros aplicativos. La base funcional sigue siendo V3.2 (bb4bcfb). No se ejecutan pruebas funcionales nuevas por tratarse de documentación.
+
 ## V04_MODELADO_3D — futura
 
 No implementada. Evaluar Three.js con un modelo geométrico compartido y alturas explícitas. No crear una segunda fuente de verdad ni alterar el formato V2 sin migración.

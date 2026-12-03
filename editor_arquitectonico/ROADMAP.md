@@ -1,0 +1,36 @@
+# Roadmap — Editor arquitectónico
+
+Objetivo inmediato: dibujar, modificar, equipar y planificar la vivienda personal en la URL estable https://avaldiviezoch.github.io/valent/editor_arquitectonico/. Entregar mejoras pequeñas y útiles; no construir una plataforma empresarial.
+
+## Línea base
+| Versión | Alcance | Estado |
+| --- | --- | --- |
+| V2 | HTML original y despliegue | Histórico, preservado |
+| V3.0 | Editor funcional, almacenamiento local, capas y exportaciones | Publicado (dc1bf7c) |
+| V3.1 | Muros independientes, longitud editable, snap, cotas | Publicado (a779f5d) |
+| V3.2 | Acotación compacta y uniones limpias | Publicado (bb4bcfb); validación visual del plano real pendiente de confirmación |
+
+Las pruebas previas están documentadas por Codex en DIAGNOSTICO.md y V3.md. No representan nuevas pruebas ejecutadas al crear este roadmap.
+
+## V3.3 — Edición avanzada (siguiente)
+Propuesta priorizada, no implementada. Resolver en bloques pequeños, sin cambiar el almacenamiento actual:
+- [ ] EA-001 Selección múltiple, copiar/pegar, eliminación y deshacer coherentes.
+- [ ] EA-002 Dividir y unir muros alineados conservando aberturas, identidad/referencias y geometría válida.
+- [ ] EA-003 Recortar, extender y desplazar muros conectados; offset/parallel con medidas exactas.
+- [ ] EA-004 Cotas entre ejes/interiores/exteriores y área útil real, sin sustituir silenciosamente el área entre ejes.
+- [ ] EA-005 Importar imagen de referencia y calibrar escala; evaluar persistencia compatible y tamaño antes de implementar. Cualquier cambio de esquema requiere autorización.
+- [ ] EA-006 Bloqueo de elementos (prioridad media).
+
+Cada bloque tiene pruebas de regresión, QA exploratorio y registro. Si se detecta una regresión V3.2, corregirla antes de ampliar funcionalidades.
+
+## Evolución posterior (propuesta)
+| Versión | Objetivo | Estado |
+| --- | --- | --- |
+| V3.4 | Diseño de interiores: catálogo ampliado, mobiliario, materiales, aberturas y alineación | Pendiente |
+| V3.5 | Instalaciones y domótica: electricidad, iluminación, redes, sensores, agua/desagüe e inventario | Pendiente |
+| V3.6 | Presentación: formatos y escalas, PDF vectorial, DXF si viable, leyendas y superficies | Pendiente |
+| V4.0 | 3D desde el mismo modelo, alturas, aberturas y mobiliario | Futuro; no retrasar 2D |
+| V5.0 | Autenticación y sincronización/BD | Futuro, fuera del alcance personal actual |
+
+## Control de avances
+VERSIONES.md es la bitácora, DIAGNOSTICO.md reúne evidencia y limitaciones. Actualizar estado de cada tarea después de verificación real. Un commit publicado no equivale a validación funcional. No crear versiones por correcciones documentales. No prometer fechas ni declarar características no probadas.

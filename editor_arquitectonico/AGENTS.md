@@ -16,3 +16,11 @@
 - Evaluar 3D básico sin retrasar el editor 2D; mantener alturas en el modelo compartido. No mostrar una herramienta 3D hasta que funcione.
 - V3.1: cada muro finaliza al segundo clic; Dibujo continuo es opcional y empieza desactivado. Mantener edición directa de cotas, snap visible de 15 px, posiciones manuales persistentes y validación transaccional de uniones/aberturas. No añadir módulos funcionales, cloud ni 3D en este alcance.
 - V3.2: priorizar bandas de acotación comunes y próximas, con llamadas locales para tramos cortos; no alejar líneas completas para evitar textos. Separar arrastre del texto y de la línea, y respetar posiciones manuales antiguas. Resolver uniones mediante polígonos visuales sin cambiar ejes, espesores, ids ni aberturas. Revisar capturas reales, no declarar calidad visual únicamente por ausencia de colisiones.
+
+## Reglas permanentes consolidadas (2026-12-03)
+Antes de cualquier cambio leer [REGLAS_NO_NEGOCIABLES.md](REGLAS_NO_NEGOCIABLES.md), [ARQUITECTURA.md](ARQUITECTURA.md), [DISENO.md](DISENO.md), [ROADMAP.md](ROADMAP.md), [VERSIONES.md](VERSIONES.md) y [DIAGNOSTICO.md](DIAGNOSTICO.md). V3.md es evidencia histórica. Estas reglas complementan y no sustituyen las protecciones de V2/V3.1/V3.2 anteriores.
+- Cero pérdida de datos, no parches, no !important, una fuente de verdad, responsabilidades claras, mínimo de archivos, retiro de implementaciones obsoletas, cleanup de eventos.
+- Aislamiento por proyecto activo (ID de registro, no weddingId); probar A→B→A. UI no modifica persistencia directamente.
+- QA técnico, funcional y monkey testing con datos ficticios. Distinguir prueba real, inspección y validación de usuario. Si falta capacidad, indicar pasos reproducibles; no inventar evidencia.
+- Consultar HEAD remoto, rama DEV por bloque, revisión y PR antes de merge. No force push ni reset destructivo; proteger main y demás apps de Valent. Publicar bloques probados sin pedir confirmaciones intermedias innecesarias. Cambios documentales no alteran versión ni datos.
+- Una sola URL, una sola implementación activa, mismo modelo métrico para 2D/exportaciones/futuro 3D. No incorporar backend ni autenticación sin cambio de alcance aprobado.
