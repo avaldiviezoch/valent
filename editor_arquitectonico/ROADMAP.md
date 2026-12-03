@@ -20,6 +20,9 @@ Autorizado 2026-12-03. Mantener V3.2 de producción y priorizar protección de p
 - [x] DB-003 Sincronización automática inicial, recuperación desde navegador independiente y actualización del mismo proyecto verificadas por usuario y SQL.
 - [ ] DB-004 Actualización de revisión e historial remoto verificados; pendientes QA IndexedDB, reconexión, papelera e interfaz de conflictos divergentes.
 - [ ] AUTH-002 Sesión persistente opcional programada; verificación real de restauración y logout pendiente.
+- [ ] DB-005 Resolución de conflictos implementada; QA real pendiente.
+- [ ] DB-006 Historial remoto y recuperación como copia implementados; QA real y restauración sobre mismo UUID pendientes.
+- [ ] DB-007 Papelera sincronizada: siguiente bloque.
 - [ ] QA-OFFLINE-01 Prueba offline aplazada a solicitud del usuario por estar trabajando; recuperar al retomar.
 - [ ] QA-001 Pruebas API/navegador, recarga, dos cuentas/dispositivos, logout, pérdida de conexión y regresión local. Publicar únicamente tras validar.
 
