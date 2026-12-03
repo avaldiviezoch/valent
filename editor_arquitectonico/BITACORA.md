@@ -70,3 +70,9 @@ Registro cronológico de trabajo y continuidad, obligatorio al cerrar cada bloqu
 - Limitaciones: tests autenticados, sesión recordada real, dos dispositivos/propietarios, conflictos e historial/papelera remotos pendientes. Offline continúa aplazada. Password recovery revisada pero no implementada; no afirmar que lo esté. GLB no es modelador 3D de planos. No se cambió Auth/RLS ni se usaron secretos.
 - Restauración local/remota verificable restore/editor-pre-redisenio-20261203 → 4a394d9, bundle completo fuera de repo. V02_ORIGINAL intacto SHA256 939e938a81e3e888a6958945242aa688c3bd766ff184dcba7861f2b101b316a3.
 - No publicar estable ni merge prematuro: PR de rediseño basado en DEV para revisar; main y PR #29 conservados. Siguiente: QA autenticado con proyectos ficticios, luego release acotado a URL estable. Commit correspondiente: feat(editor): incorporar portada arquitectónica, biblioteca real y estudio compacto (ver historial de rama editor/redisenio-estudio).
+
+### Commits verificables del bloque
+- 06a6990: expectativa de papelera actualizada, sin cambiar lógica remota.
+- 1942a86: implementación del rediseño y QA local documentado.
+- El recurso generado assets/hero.js contiene shaders GLSL de Three con espacios upstream; se marca generado y sin diff textual para revisar hero.mjs/lockfile/licencia como fuente. No se altera manualmente el bundle ni los shaders para satisfacer formato.
+- npm test y npm run build correctos; sin IDs duplicados en HTML. Modelo y storage mantienen diff vacío contra DEV. Publicación estable retenida por QA remoto crítico pendiente.
