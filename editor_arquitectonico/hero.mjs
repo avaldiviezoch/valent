@@ -23,7 +23,7 @@ export function mountHero(host){
   function reset(){camera.position.copy(origin);camera.lookAt(target);draw();}
   host.addEventListener('pointermove',move);host.addEventListener('pointerleave',reset);cleanup.push(()=>{host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',reset);});
   const onLost=e=>{e.preventDefault();host.querySelector('.modelFallback').hidden=false;renderer.domElement.hidden=true;};renderer.domElement.addEventListener('webglcontextlost',onLost);cleanup.push(()=>renderer.domElement.removeEventListener('webglcontextlost',onLost));
-  new GLTFLoader().load(new URL('./models/maqueta.glb',import.meta.url).href,gltf=>{if(!alive){dispose(gltf.scene);return;}model=gltf.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(model);host.querySelector('.modelFallback').hidden=true;resize();},undefined,()=>{renderer.domElement.hidden=true;});
+  new GLTFLoader().load(new URL('../models/maqueta.glb',import.meta.url).href,gltf=>{if(!alive){dispose(gltf.scene);return;}model=gltf.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(model);host.querySelector('.modelFallback').hidden=true;resize();},undefined,()=>{renderer.domElement.hidden=true;});
   resize();
   return ()=>{alive=false;cancelAnimationFrame(frame);cleanup.forEach(fn=>fn());dispose(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();host.querySelector('.modelFallback').hidden=false;};
  }catch{renderer?.dispose();renderer?.domElement.remove();cleanup.forEach(fn=>fn());return ()=>{alive=false;};}

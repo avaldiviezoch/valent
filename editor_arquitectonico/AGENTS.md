@@ -34,3 +34,6 @@ Antes de cualquier cambio leer [REGLAS_NO_NEGOCIABLES.md](REGLAS_NO_NEGOCIABLES.
 
 ## Rediseño integral autorizado — 2026-12-03
 El usuario autorizó REDESIGN en rama independiente basada en DEV, conservando datos y motor SVG. Portada → biblioteca → estudio; DESIGN.md y REFERENCIAS_DISENO.md fijan dirección. Three.js solo presentación, sin motor 3D de planos. No publicar estable sin pruebas críticas de persistencia remota; conservar QA offline aplazada y pendientes reales. No interpretar las restricciones históricas de V3.1/V3.2 como prohibición del rediseño ahora solicitado.
+
+## V4.0 autorizado — fuente canónica y recursos
+Nuevo alcance permite 3D derivado de planos; sustituye prohibición histórica de 3D en fases anteriores. Leer ARQUITECTURA_3D.md, REFERENCIAS_3D.md, ROADMAP_3D.md y QA_3D.md. Una fuente métrica y un historial; vistas/cámara/corte no escriben proyecto. Nunca persistir meshes/GLB generados ni modificar contrato sin autorización. Portada y estudio no deben mantener contextos simultáneos. Mantener cleanup, carga diferida, pruebas volumétricas/raycast y QA visual. Pendientes remotos heredados no se marcan aprobados por pruebas 3D locales.

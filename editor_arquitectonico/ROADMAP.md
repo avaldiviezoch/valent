@@ -57,3 +57,6 @@ V3.3 DEV, base 4a394d9 de editor/auth-respaldo-privado. Portada, cuenta integrad
 - DB-007: implementación V3.2.6 ya existe (46ffbca + 4a394d9); pruebas Node de papelera/transiciones y UI local verificadas en este bloque. Sigue pendiente la comprobación de sincronización real con dos dispositivos.
 - AUTH-002, AUTH-003, DB-005, DB-006, QA-001 y QA-OFFLINE-01 conservan sus pendientes. Offline aplazada expresamente; recuperación de contraseña aún no implementada. No marcar sesión recordada o historial remoto como verificados por probar sus mocks.
 - RELEASE-01: conservar producción V3.2 y PR #29 sin merge hasta QA autenticado crítico. Rediseño como draft revisable sobre DEV; URL estable sin sustitución prematura.
+
+## V4.0 — alcance autorizado y candidato DEV
+La fila histórica «V4 futuro» queda sustituida por ROADMAP_3D.md: primera fase implementada en rama independiente, QA geométrico/local/navegador ejecutado. V4.1–V4.7 pendientes, sin controles ficticios. Release estable sigue retenido por los mismos pendientes de persistencia remota; offline continúa aplazada. No merge de main ni cambio de URL pública.
