@@ -85,3 +85,7 @@ Navegador, vivienda L y corte: lectura final 808 triángulos, 56 draw calls, 53 
 
 ## Limitaciones y continuación
 No prueba de fuga de horas, GPU física móvil, primera persona/colisiones, PBR, catálogo GLB o edición por gizmos. El corpus finito no garantiza toda topología posible. Falta JSON original para cerrar la incidencia exacta. Nube: sesión persistente real, segunda cuenta, conflictos entre dispositivos, papelera e historial remotos, recuperación de contraseña y offline aplazada siguen pendientes. Sin cambios de esquema/SQL/Auth/RLS/storage/cloud. V02_ORIGINAL conserva SHA256 939e938a81e3e888a6958945242aa688c3bd766ff184dcba7861f2b101b316a3. Candidato local/PR no equivale a publicado ni estable.
+
+
+## Seguimiento V4.1 — cámara durante una tarea pendiente
+Se detectó que el primer encuadre automático podía restablecer isométrica aunque el usuario hubiera elegido Superior durante el worker. Corregido en b4fa55c: el encuadre respeta cameraKind. Harness con respuesta deliberadamente demorada 500 ms: Superior antes de terminar, final con 0 tareas pendientes y N 0°, JSON idéntico. [Captura final de la prueba](qa/v41/late-top-camera.jpg). Es una latencia simulada para probar orden asíncrono, no una medición de velocidad del equipo. Build recompilado; resto de geometría sin cambios respecto de la suite completa aprobada. PR #34 es draft hacia main; GitHub no reporta check-runs configurados para el candidato, no se atribuyen comprobaciones CI inexistentes.
