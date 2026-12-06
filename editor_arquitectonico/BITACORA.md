@@ -1,0 +1,93 @@
+# Bitácora de desarrollo — Editor arquitectónico
+
+Registro cronológico de trabajo y continuidad, obligatorio al cerrar cada bloque. No sustituye a VERSIONES.md (versiones), ROADMAP.md (prioridades), DIAGNOSTICO.md (evidencia), ARQUITECTURA.md (contratos) ni REGLAS_NO_NEGOCIABLES.md (protecciones). Añadir entradas nuevas sin borrar las anteriores. Separar implementado, verificado y pendiente. No incluir credenciales, tokens, identificadores de planos reales ni geometría privada.
+
+## 2026-12-03 — Bloque de persistencia remota
+
+- Producción: V3.2, URL estable https://avaldiviezoch.github.io/valent/editor_arquitectonico/.
+- Desarrollo: rama `editor/auth-respaldo-privado`, PR [#29](https://github.com/avaldiviezoch/valent/pull/29), borrador; candidato V3.2.2 DEV. Base del bloque: `cbd0a05793cb119f3206a1e532bf145bdf1e9805`.
+- Se creó Supabase exclusivo, con cuenta permanente y RLS por propietario, historial inmutable y protección de borrado. No tocar otros proyectos.
+- El usuario rechazó el respaldo manual: al iniciar sesión, todos sus proyectos deben guardarse automáticamente. Se implementó sincronización, conservando IndexedDB y UUID estable.
+- QA real: usuario confirmó login, sincronización inicial y recuperación del plano desde navegador independiente. Consulta SQL confirmó dos proyectos, y luego una nueva revisión del mismo proyecto sin duplicado; historial previo intacto. La actualización no apareció de inmediato en consultas iniciales: latencia exacta y causa no establecidas.
+- Pruebas simuladas del módulo remoto: 72 comprobaciones correctas. Pruebas nuevas de IndexedDB aún no ejecutadas en Node; npm test completo pendiente.
+- Incidencia de QA local: servidores previos servían otra aplicación de la raíz. Se resolvió mediante clon DEV verificado y servidor puerto 18767, URL con subcarpeta editor_arquitectonico. Reutilizar el mismo origen y carpeta; no borrar almacenamiento.
+- Usuario está trabajando y aplazó expresamente la prueba offline; no exigir que desconecte Internet ahora.
+- Solicitud adicional: crear una bitácora independiente de los demás MD y mantenerla actualizada.
+
+## Pendientes activos y punto de reanudación
+
+| ID | Actividad | Estado |
+| --- | --- | --- |
+| QA-OFFLINE-01 | Guardar un proyecto ficticio con Internet; desconectar, editar y comprobar IndexedDB; reconectar sin recargar y verificar misma fila, revisión e historial remoto. | Aplazado a petición del usuario; retomar cuando no esté trabajando. |
+| AUTH-002 | Sesión persistente opcional en navegador personal, restauración verificada, cierre de sesión. | Siguiente desarrollo, todavía no verificado. |
+| AUTH-003 | Recuperación de contraseña y segunda cuenta; verificar que no se suban proyectos de otra cuenta. | Pendiente |
+| DB-005 | Conflictos divergentes entre equipos; conservar originales y ofrecer resolución asistida. | Pendiente |
+| QA-002 | Papelera, restauración, desconexión, reintentos, latencia, npm test y regresiones visuales/exportación. | Pendiente |
+| RELEASE-01 | Revisar diff, proteger producción, cerrar QA y publicar en URL habitual. | Bloqueado por QA pendiente |
+| EA-001 | Selección múltiple/copiar/pegar del roadmap CAD. | Posterior al bloque de persistencia |
+
+### Cómo retomar
+
+1. Leer AGENTS.md y los MD de reglas, arquitectura, diseño, roadmap, versiones, diagnóstico y esta bitácora.
+2. Verificar HEAD remoto y alcance del PR #29.
+3. Continuar AUTH-002 sin eliminar registros ni cambiar la versión de IndexedDB.
+4. Cuando el usuario pueda, realizar QA-OFFLINE-01. Usar proyecto ficticio `PRUEBA_OFFLINE`: un muro con conexión y dos más sin conexión; comprobar tres muros sincronizados al volver Internet. No modificar su plano principal.
+5. Registrar cada resultado con fecha, evidencia y próximo paso. No publicar en main mientras falten pruebas críticas.
+
+## 2026-12-03 — AUTH-002 y orden de trabajo (V3.2.3 DEV)
+- Solicitud del usuario: continuar funcionalidades y armar nueva interfaz después. Se registra UI-001 como bloque posterior; no rediseñar todavía.
+- Implementación: recordar sesión opcional (desmarcada por defecto), restaurar al abrir sin bloquear arranque local, validar usuario permanente antes de sincronizar, logout por dispositivo, detener sincronización si cambia la identidad. No guardar contraseña. Advertir que los planos locales y tokens recordados no están aislados frente a otros scripts del mismo origen.
+- Seguridad: INSERT incluye dueño esperado y RLS impide que una sesión cambiada pueda enviar un proyecto a otro dueño. Migración architecture_assert_owner_on_insert aplicada al proyecto autorizado. SQL con dos usuarios ficticios y rollback: alta propia aceptada, alta ajena y reasignación rechazadas. No se alteraron datos reales. Conteos posteriores: 2 proyectos, 3 versiones, 1 usuario. Advertencia de advisor: protección de contraseñas filtradas desactivada, revisar antes de release.
+- Pruebas: 85 comprobaciones de funciones reales del módulo con cliente simulado correctas. Pendiente QA navegador real, suite IndexedDB/npm completa, papelera, conflicto entre equipos y pruebas de exportación.
+- Próximo paso: probar recordar sesión/cerrar sesión al actualizar la rama sin borrar datos locales; después recuperación de contraseña y resolución asistida de conflictos. QA-OFFLINE-01 sigue aplazada, no cancelada. UI-001 después de estabilizar funcionalidades. Main y URL pública sin cambios. No se necesita desconectar Internet en esta etapa.
+
+## 2026-12-03 — DB-005 conflictos entre dispositivos (V3.2.4 DEV)
+- Usuario prioriza conflictos antes de recuperación de contraseña.
+- Implementado panel Cuenta con versiones local/remota y acción «Conservar ambas versiones». Relectura del servidor y comprobación de propietario/revisiones antes de resolver. Transacción IndexedDB crea copia local independiente y archiva versión anterior antes de incorporar remoto al original. El original remoto nunca se sobrescribe durante resolución. Si era activo, abre copia local. Nueva copia se sincroniza por el flujo normal.
+- 93 comprobaciones de helpers con transporte simulado superadas. Pruebas adicionales IndexedDB escritas, todavía no ejecutadas. QA real: dos navegadores, editar mismo proyecto con divergencia y confirmar copia independiente, historial y ausencia de duplicados; probar conflicto de papelera. Si remoto no está disponible no resolver automáticamente.
+- Pendiente QA-OFFLINE-01, sesión persistente, recuperación de contraseña, historial remoto, papelera y publicación. Interfaz nueva después. Siguiente paso: validar conflicto real con proyecto ficticio.
+
+## 2026-12-03 — DB-006 historial remoto (V3.2.5 DEV)
+- Implementado Proyectos → Historial en nube: páginas de 50 revisiones descendentes, versión vigente, fecha, papelera, descarga JSON y recuperación como copia independiente. Sin modificar original ni historial. No se implementa todavía restauración sobre el mismo UUID.
+- Verificados catálogo SQL de columnas, RLS por propietario y permiso SELECT exclusivo authenticated; no se modificó Supabase. 153 comprobaciones acumuladas de helpers con transporte simulado, incluidas recuperación con core.validate real y paginación; adaptador JSON de clonación solo en arnés de prueba. QA navegador/IndexedDB pendiente.
+- Próximo: papelera sincronizada, recuperación de contraseña, pruebas integrales y publicación. QA-OFFLINE-01 y conflictos reales siguen pendientes; interfaz nueva después.
+
+## 2026-12-03 — Rediseño Fase 0 y 1
+- Base DEV verificada 4a394d9; main 51b8e26 (solo fundamentos sobre V3.2). Rama editor/redisenio-estudio. PR #29 previo se conserva sin merge.
+- Restauración: rama local restore/editor-pre-redisenio-20261203 y bundle completo verificado fuera del repositorio en test_support/editor-pre-redisenio-20261203.bundle. Código y lockfile incluidos, sin planos ni secretos.
+- Lectura íntegra de los ocho MD obligatorios, fuentes y contratos. Inconsistencia: docs aún dicen no hay UI cloud, aunque DEV ya la integra. BITACORA no registra cierre V3.2.6. Pendientes reales de sesión/conflicto/historial/password/offline se conservan.
+- npm ci correcto. Primera suite falla por expectativa antigua skip frente a insert-trash del último fix DEV. Se actualiza esa expectativa y se añade el caso sin propietario que sí omite; no se debilita el comportamiento.
+- Investigación y dirección en REFERENCIAS_DISENO.md y DESIGN.md. Refero MCP sin suscripción. No se solicitará elección visual: el usuario autorizó seleccionar la dirección y ejecutar autónomamente, lo cual prima sobre la recomendación de pausa de la skill.
+- Decisión técnica: SVG y JS existentes; Three.js local solo en portada; no React/Vite ni backend nuevo. Siguiente: portada/biblioteca/estudio y QA con proyectos ficticios.
+- Sin cambios a DB, RLS, versiones/esquemas ni datos de usuario. No publicar estable hasta pruebas críticas; offline sigue aplazada. Commit de bloque se registrará al cerrar.
+
+## 2026-12-03 — Rediseño Fases 2–5, candidato revisable
+- Implementadas portada con GLB original, cuenta existente integrada, biblioteca real y estudio compacto. Shell consume comandos de app; un solo modelo, IndexedDB intacto. Retirada lista de proyectos duplicada del diálogo; éste queda para papelera/revisiones. Copia de emergencia accesible desde Exportar → Guardar copia local; JSON disponible también en diálogo móvil.
+- Archivos: index/style/app, shell y hero nuevos por frontera de presentación/recursos; cloud solo expone estado UI; prueba cloud actualizada, lockfile/dependencias; assets/modelos/licencias/scripts; documentos de diseño, arquitectura, diagnóstico, versiones/roadmap.
+- Dependencias: three 0.187.0 y esbuild 0.28.2, fuentes oficiales npm, MIT. npm ci/install audit sin vulnerabilidades. No React/Vite ni librerías de animación; build solo recurso de portada. Modelo propio 45 instancias, 6556 bytes, regenerable por Python; sin datos de vivienda.
+- QA: npm test completo, build, sintaxis, revisión de diff, navegador con fixtures ficticios; A/B/A, reload, autosave, cotas, puertas/ventanas, pisos, capas, papelera/restore y revisión como copia. JSON exportado idéntico al fixture tras undo. SVG/PNG/PDF reales y revisión visual PNG/PDF. Cinco tamaños revisados. Sin errores finales de consola.
+- Correcciones encontradas: expectativa antigua de papelera, hash studio al recargar, texto de error de importación oculto fuera del estudio, overflow lista móvil, API de sombras r187, encabezado de diálogos de recuperación y copia local en exportación. Generación perezosa de miniaturas y caché por revisión; sin historial por tarjeta.
+- Limitaciones: tests autenticados, sesión recordada real, dos dispositivos/propietarios, conflictos e historial/papelera remotos pendientes. Offline continúa aplazada. Password recovery revisada pero no implementada; no afirmar que lo esté. GLB no es modelador 3D de planos. No se cambió Auth/RLS ni se usaron secretos.
+- Restauración local/remota verificable restore/editor-pre-redisenio-20261203 → 4a394d9, bundle completo fuera de repo. V02_ORIGINAL intacto SHA256 939e938a81e3e888a6958945242aa688c3bd766ff184dcba7861f2b101b316a3.
+- No publicar estable ni merge prematuro: PR de rediseño basado en DEV para revisar; main y PR #29 conservados. Siguiente: QA autenticado con proyectos ficticios, luego release acotado a URL estable. Commit correspondiente: feat(editor): incorporar portada arquitectónica, biblioteca real y estudio compacto (ver historial de rama editor/redisenio-estudio).
+
+### Commits verificables del bloque
+- 06a6990: expectativa de papelera actualizada, sin cambiar lógica remota.
+- 1942a86: implementación del rediseño y QA local documentado.
+- El recurso generado assets/hero.js contiene shaders GLSL de Three con espacios upstream; se marca generado y sin diff textual para revisar hero.mjs/lockfile/licencia como fuente. No se altera manualmente el bundle ni los shaders para satisfacer formato.
+- npm test y npm run build correctos; sin IDs duplicados en HTML. Modelo y storage mantienen diff vacío contra DEV. Publicación estable retenida por QA remoto crítico pendiente.
+
+### Entrega de revisión y siguiente comprobación
+PR [#30](https://github.com/avaldiviezoch/valent/pull/30) creado como draft hacia editor/auth-respaldo-privado, head de implementación/documentación 3eba1a5. Main sigue 51b8e26 y PR #29 permanece separado. Vista previa local :18832 disponible; origen de QA contiene únicamente fixtures ficticios. Para continuar pruebas remotas hace falta acceso interactivo a una cuenta de prueba, sin contraseñas en chat/Git. No se declara prueba autenticada aprobada ni publicación estable.
+
+## 2026-12-03 — V4.0 motor arquitectónico 3D en rama independiente
+- HEAD remoto verificado antes de desarrollar: rediseño 051cff50571e9cdaa3cd72302a20d1a022cc1514, main 51b8e26b838b6d7fcc6fe51ecc8c1c2d35279a17. Base de rama editor/motor-arquitectonico-3d; restauración restore/editor-redisenio-pre3d-20261203 al mismo HEAD y bundle externo verificado C:/2018/Proyecto_app_de_diujo/test_support/editor-redisenio-pre3d.bundle.
+- Investigación técnica/productos y límites de acceso registrados en REFERENCIAS_3D.md. Refero MCP NO_SUBSCRIPTION; no se atribuye acceso a pantallas privadas. Enlaces/licencias repos verificados con certificados del sistema, sin desactivar TLS. No importación de aplicaciones completas ni assets de terceros.
+- Implementado geometry3d puro, studio3d propietario de recursos y view3d adaptador UI. Envolventes de muros por bandas/booleanos, huecos físicos, pisos y objetos proporcionales, IDs compartidos, selección, cámaras, split y corte/ocultamiento temporales. Modelo/DB/cloud/SQL sin modificaciones. Mínimo de módulos; portada separada con dependencia Three compartida.
+- Incidencias: fallo booleano diagonal de polygon-clipping (retirado), escala en SVG oculto, preset isométrico, ruta GLB tras splitting y continuidad de piso bajo puerta; corregidas con pruebas. No parches !important ni segunda implementación activa.
+- Evidencia: npm test/build, volúmenes/raycast/uniones/concavidad/negativos/extremos, fixture ficticio versionado, A/B/A, recarga, edición/undo/redo, selección entre vistas, cortes, revisiones invariantes por cámara, JSON exportado idéntico, PNG/SVG/PDF descargados y visualmente revisados. Capturas cinco tamaños, métricas reales en QA_3D.md. Canvas portada 0 cuando estudio 1; estudio 0 al salir. Sin errores de consola finales.
+- V02_ORIGINAL intacto, SHA256 939e938a81e3e888a6958945242aa688c3bd766ff184dcba7861f2b101b316a3. Solo editor_arquitectonico modificado, sin main/otras apps.
+- Pendientes conservados: offline aplazada; sesión persistente, segunda cuenta, conflictos reales, papelera/historial remotos y recuperación de contraseña. Sin afirmar aprobaciones; release estable retenido. Más fases 3D pendientes en ROADMAP_3D.md. Vista previa local :18840, datos de QA ficticios en su propio origen. Siguiente: revisión del candidato y QA remoto crítico, no despliegue prematuro.
+
+### Entrega V4.0 para revisión
+Implementación 1482790 publicada en editor/motor-arquitectonico-3d. PR draft [#31](https://github.com/avaldiviezoch/valent/pull/31), base editor/redisenio-estudio (051cff5). Restauración remota verificada al mismo SHA. main conserva 51b8e26; no despliegue estable. Árbol limpio al terminar implementación. Vista previa local :18840 disponible con fixture ficticio de vivienda en L; no contiene planos personales. Revisar QA_3D.md antes de ampliar alcance o integrar.

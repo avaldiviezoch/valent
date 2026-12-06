@@ -16,10 +16,18 @@ Las pruebas previas están documentadas por Codex en DIAGNOSTICO.md y V3.md. No 
 Autorizado 2026-12-03. Mantener V3.2 de producción y priorizar protección de planos sobre nuevas herramientas.
 - [x] DB-001 Crear proyecto independiente en Supabase.
 - [x] DB-002 Crear tablas privadas, historial y RLS; pruebas SQL con rollback y analizador de seguridad sin alertas.
-- [ ] AUTH-001 Configurar método recuperable de acceso y probar dos cuentas reales; conservar modo local.
-- [ ] DB-003 Adaptador remoto, copia explícita de planos locales y confirmación de recuperación.
-- [ ] DB-004 Guardado remoto con revisión esperada, cola offline, estado de sincronización, conflictos, recuperación de historial y exportación JSON.
+- [ ] AUTH-001 Login correo/contraseña real confirmado por usuario; pendientes segunda cuenta, recuperación de contraseña y logout real.
+- [x] DB-003 Sincronización automática inicial, recuperación desde navegador independiente y actualización del mismo proyecto verificadas por usuario y SQL.
+- [ ] DB-004 Actualización de revisión e historial remoto verificados; pendientes QA IndexedDB, reconexión, papelera e interfaz de conflictos divergentes.
+- [ ] AUTH-002 Sesión persistente opcional programada; verificación real de restauración y logout pendiente.
+- [ ] DB-005 Resolución de conflictos implementada; QA real pendiente.
+- [ ] DB-006 Historial remoto y recuperación como copia implementados; QA real y restauración sobre mismo UUID pendientes.
+- [ ] DB-007 Papelera sincronizada: siguiente bloque.
+- [ ] QA-OFFLINE-01 Prueba offline aplazada a solicitud del usuario por estar trabajando; recuperar al retomar.
 - [ ] QA-001 Pruebas API/navegador, recarga, dos cuentas/dispositivos, logout, pérdida de conexión y regresión local. Publicar únicamente tras validar.
+
+## UI-001 — Rediseño posterior
+Usuario solicitó continuar las funcionalidades antes de diseñar una nueva interfaz (2026-12-03). Mantener diseño actual salvo controles funcionales imprescindibles; rediseño como bloque separado tras estabilizar persistencia. No alterar datos.
 
 ## V3.3 — Edición avanzada (después de respaldo remoto)
 Propuesta priorizada, no implementada. Resolver en bloques pequeños, sin cambiar el almacenamiento actual:
@@ -42,4 +50,13 @@ Cada bloque tiene pruebas de regresión, QA exploratorio y registro. Si se detec
 | V5.0 | Colaboración y administración avanzada | Futuro, fuera del alcance personal actual |
 
 ## Control de avances
-VERSIONES.md es la bitácora, DIAGNOSTICO.md reúne evidencia y limitaciones. Actualizar estado de cada tarea después de verificación real. Un commit publicado no equivale a validación funcional. No crear versiones por correcciones documentales. No prometer fechas ni declarar características no probadas.
+BITACORA.md registra continuidad cronológica y tareas aplazadas; VERSIONES.md documenta versiones y DIAGNOSTICO.md reúne evidencia y limitaciones. Actualizar estado de cada tarea después de verificación real. Un commit publicado no equivale a validación funcional. No crear versiones por correcciones documentales. No prometer fechas ni declarar características no probadas.
+
+## UI-001 — Rediseño ejecutado en rama independiente
+V3.3 DEV, base 4a394d9 de editor/auth-respaldo-privado. Portada, cuenta integrada, biblioteca y estudio implementados, con GLB propio y fallback. QA local y responsive ejecutados; detalle en DIAGNOSTICO.md. No se marca release aprobado.
+- DB-007: implementación V3.2.6 ya existe (46ffbca + 4a394d9); pruebas Node de papelera/transiciones y UI local verificadas en este bloque. Sigue pendiente la comprobación de sincronización real con dos dispositivos.
+- AUTH-002, AUTH-003, DB-005, DB-006, QA-001 y QA-OFFLINE-01 conservan sus pendientes. Offline aplazada expresamente; recuperación de contraseña aún no implementada. No marcar sesión recordada o historial remoto como verificados por probar sus mocks.
+- RELEASE-01: conservar producción V3.2 y PR #29 sin merge hasta QA autenticado crítico. Rediseño como draft revisable sobre DEV; URL estable sin sustitución prematura.
+
+## V4.0 — alcance autorizado y candidato DEV
+La fila histórica «V4 futuro» queda sustituida por ROADMAP_3D.md: primera fase implementada en rama independiente, QA geométrico/local/navegador ejecutado. V4.1–V4.7 pendientes, sin controles ficticios. Release estable sigue retenido por los mismos pendientes de persistencia remota; offline continúa aplazada. No merge de main ni cambio de URL pública.

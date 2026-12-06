@@ -27,3 +27,6 @@ Comprobar capturas reales de escritorio (1280×720 y 1440 px de ancho como refer
 Reproducir el caso de salientes 0.06, 0.20, 0.24, 0.30, 0.40 m y muros largos 3.45, 2.70, 2.31 m; comparar cotas a varios zooms, uniones, selección, exportación y persistencia manual. Si las capturas originales no están disponibles, declararlo. No confundir revisión de un caso reconstruido con comparación del plano real.
 No declarar una mejora visual aprobada solo por pruebas de código. La revisión del usuario en su plano real es distinta de la prueba técnica.
 Fuente de principios: [DISEÑO de MGD](https://github.com/avaldiviezoch/invitaciones/blob/main/mi-lu-gran-dia-reestructuracion/docs/DISENO.md).
+
+## REDESIGN — candidato V3.3 DEV
+Alcance nuevo aprobado por el usuario. DESIGN.md es el sistema de componentes/tokens y REFERENCIAS_DISENO.md contiene investigación, alternativas y reference lock. Portada editorial arquitectónica con maqueta GLB original; biblioteca con miniaturas geométricas reales y navegación; estudio CAD más compacto. Se conservan verde operativo y contratos de cotas. El criterio anterior de no rediseñar queda sustituido exclusivamente para este bloque, sin autorización de cambios a persistencia.

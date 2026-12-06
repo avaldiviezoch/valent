@@ -1,0 +1,213 @@
+{
+  "version": 3,
+  "units": "m",
+  "name": "QA V4 · vivienda en L",
+  "walls": [
+    {
+      "id": "w0",
+      "x1": 0,
+      "y1": 0,
+      "x2": 8,
+      "y2": 0,
+      "thick": 0.15,
+      "height": 2.6
+    },
+    {
+      "id": "w1",
+      "x1": 8,
+      "y1": 0,
+      "x2": 8,
+      "y2": 4,
+      "thick": 0.15,
+      "height": 2.6
+    },
+    {
+      "id": "w2",
+      "x1": 8,
+      "y1": 4,
+      "x2": 5,
+      "y2": 4,
+      "thick": 0.15,
+      "height": 2.6
+    },
+    {
+      "id": "w3",
+      "x1": 5,
+      "y1": 4,
+      "x2": 5,
+      "y2": 7,
+      "thick": 0.15,
+      "height": 2.6
+    },
+    {
+      "id": "w4",
+      "x1": 5,
+      "y1": 7,
+      "x2": 0,
+      "y2": 7,
+      "thick": 0.15,
+      "height": 2.6
+    },
+    {
+      "id": "w5",
+      "x1": 0,
+      "y1": 7,
+      "x2": 0,
+      "y2": 0,
+      "thick": 0.15,
+      "height": 2.6
+    },
+    {
+      "id": "partition",
+      "x1": 0,
+      "y1": 4,
+      "x2": 5,
+      "y2": 4,
+      "thick": 0.12,
+      "height": 2.6
+    }
+  ],
+  "doors": [
+    {
+      "id": "entry",
+      "wall": "w5",
+      "t": 1,
+      "width": 0.95,
+      "kind": "simple",
+      "hinge": 0,
+      "swing": 1
+    },
+    {
+      "id": "bedroom",
+      "wall": "partition",
+      "t": 3.6,
+      "width": 0.8,
+      "kind": "simple",
+      "hinge": 1,
+      "swing": -1
+    }
+  ],
+  "windows": [
+    {
+      "id": "win1",
+      "wall": "w0",
+      "t": 1,
+      "width": 1.8
+    },
+    {
+      "id": "win2",
+      "wall": "w1",
+      "t": 1,
+      "width": 1.6
+    },
+    {
+      "id": "win3",
+      "wall": "w4",
+      "t": 1,
+      "width": 1.4
+    }
+  ],
+  "floors": [
+    {
+      "id": "living",
+      "name": "Sala y cocina",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 4
+        },
+        {
+          "x": 0,
+          "y": 4
+        }
+      ],
+      "color": "#ded7c7",
+      "material": "wood"
+    },
+    {
+      "id": "sleep",
+      "name": "Dormitorio",
+      "points": [
+        {
+          "x": 0,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 7
+        },
+        {
+          "x": 0,
+          "y": 7
+        }
+      ],
+      "color": "#d1d3cb",
+      "material": "tile"
+    }
+  ],
+  "labels": [],
+  "objects": [
+    {
+      "id": "o0",
+      "kind": "bed",
+      "x": 1.5,
+      "y": 5.6,
+      "width": 1.6,
+      "depth": 2,
+      "rotation": 0,
+      "layer": "furniture"
+    },
+    {
+      "id": "o1",
+      "kind": "sofa",
+      "x": 2,
+      "y": 1.1,
+      "width": 2.2,
+      "depth": 0.9,
+      "rotation": 0,
+      "layer": "furniture"
+    },
+    {
+      "id": "o2",
+      "kind": "table",
+      "x": 4,
+      "y": 2.3,
+      "width": 1.4,
+      "depth": 0.85,
+      "rotation": 90,
+      "layer": "furniture"
+    },
+    {
+      "id": "o3",
+      "kind": "fridge",
+      "x": 7.4,
+      "y": 0.5,
+      "width": 0.7,
+      "depth": 0.7,
+      "rotation": 0,
+      "layer": "furniture"
+    }
+  ],
+  "dimensions": [],
+  "layers": {
+    "architecture": true,
+    "floors": true,
+    "furniture": true,
+    "electric": true,
+    "plumbing": true,
+    "dimensions": true,
+    "labels": true
+  }
+}
