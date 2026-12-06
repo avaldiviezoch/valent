@@ -1,18 +1,16 @@
-# Roadmap 3D
+# Roadmap 3D — alcance vigente 2026-12-06
 
-| Fase | Estado real | Dependencias / aceptación |
+La propuesta anterior de numeración queda reemplazada por el encargo V4.1 a V5.0 del propietario. V4.0 DEV está en main (PR #33), no acredita estabilidad remota completa.
+
+| Entrega | Estado real | Fuente de continuidad |
 |---|---|---|
-| V4.0 conversión y muros | Implementado DEV, pruebas locales | Modelo único, volúmenes exactos, uniones y aberturas físicas |
-| V4.0 pisos y objetos existentes | Implementado DEV | Polígonos existentes, concavidad, objetos proporcionales; alturas visuales derivadas |
-| V4.0 vistas/cámaras/selección | Implementado y probado en navegador | Split ajustable, IDs compartidos, corte sin persistencia, móvil individual |
-| V4.0 rendimiento/ciclo | Implementado y medido localmente | Caché, render bajo demanda, dispose; falta perfil prolongado en hardware móvil |
-| V4.0 release estable | Retenido | QA crítico remoto heredado y revisión del candidato; no merge de main |
-| V4.1 edición 3D | Pendiente | Mismos comandos/undo, snap y validación; ningún segundo modelo |
-| V4.2 catálogo GLB | Pendiente | Manifiesto, licencias por asset, escala/anclaje, carga diferida |
-| V4.3 materiales PBR | Pendiente | Revisión del contrato persistente, UV/escala real y presupuesto de texturas |
-| V4.4 recorrido/luz | Pendiente | Colisiones, luz artificial y rendimiento medido |
-| V4.5 niveles | Pendiente | Contrato de niveles/losas/techos y migración previamente autorizada |
-| V4.6 instalaciones/domótica | Pendiente | Modelo de circuitos y redes; símbolos actuales no equivalen a instalaciones |
-| V4.7 exportación 3D | Pendiente | GLB/capturas/perspectivas con licencias y formato revisados |
+| V4.0.1 / V4.1 | Corrección geométrica, worker, aislamiento, contexto y corte completo implementados como candidato V4.1 DEV; falta comprobar incidencia exacta con JSON original | ARQUITECTONICO_01_ESTABILIDAD.md y ARQUITECTONICO_02_MOTOR_3D.md |
+| V4.2 | Edición 3D pendiente; selección/inspector canónicos existentes | ARQUITECTONICO_03_EDICION_3D.md |
+| V4.3 | Ambientes, métricas útiles, niveles y escaleras paramétricas pendientes | ARQUITECTONICO_04_AMBIENTES_NIVELES.md |
+| V4.4 | Biblioteca GLB de mobiliario pendiente | ARQUITECTONICO_05_BIBLIOTECA.md |
+| V4.5 | Materiales físicos y fichas comerciales pendientes | ARQUITECTONICO_06_MATERIALES.md |
+| V4.6 | Iluminación/recorridos pendientes | ARQUITECTONICO_07_RECORRIDOS.md |
+| V4.7 | Cantidades/presupuesto pendientes | ARQUITECTONICO_08_PRESUPUESTO.md |
+| V5.0 | Consolidación después de completar fases y QA crítico | No declarar implementada por tener documentos |
 
-Prioridad inmediata: revisar V4.0 local y completar pruebas remotas heredadas antes de producción. Offline sigue aplazada expresamente; no se retoma por este bloque. Sesión persistente real, segunda cuenta, conflictos entre dispositivos, papelera sincronizada, historial remoto y recuperación de contraseña continúan pendientes. No se promete fecha ni se marca aprobado por tener mocks correctos.
+Prioridad: validar corrección sobre el caso real y continuar Arquitectónico 02/03 según sus dependencias; no introducir nuevas herramientas sobre fallos no diagnosticados. Offline continúa aplazada; sesión persistente, segunda cuenta, conflictos/papelera/historial remotos y recuperación de contraseña conservan sus pendientes. No se probó Supabase con cuentas en este bloque. Ninguna fase se considera publicada por estar en una rama. Integración requiere revisión y autorización correspondiente; no etiquetar estable mientras falte QA crítico.

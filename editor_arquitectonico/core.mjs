@@ -89,6 +89,9 @@ export function wallGeometry(walls,openings=[]){
   for(const o of ops)cuts.push(rect(at(w,o.t),at(w,o.t+o.width),w.thick/2+EPS));byWall.set(w.id,ps);addJoint({x:w.x1,y:w.y1});addJoint({x:w.x2,y:w.y2});
  }
  for(let i=0;i<walls.length;i++)for(let j=i+1;j<walls.length;j++){const p=intersection(walls[i],walls[j]);if(p)addJoint(p);}
+ // Join patches must be simple convex envelopes. With reflex ray pairs the
+ // offset-line intersection can reverse A/M/B and create a bow-tie polygon.
+ const envelope=points=>{const sorted=points.map(p=>({...p})).sort((a,b)=>a.x-b.x||a.y-b.y).filter((p,i,a)=>!i||p.x!==a[i-1].x||p.y!==a[i-1].y),turn=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x),half=ps=>{const out=[];for(const p of ps){while(out.length>1&&turn(out.at(-2),out.at(-1),p)<=0)out.pop();out.push(p);}return out;};return [...half(sorted).slice(0,-1),...half([...sorted].reverse()).slice(0,-1)];};
  const patches=[];
  for(const p of joints){const rays=[];for(const w of walls){const n=project(p,w),l=length(w);if(n.dist>EPS)continue;const ux=(w.x2-w.x1)/l,uy=(w.y2-w.y1)/l,ops=openings.filter(o=>o.wall===w.id);
   for(const sign of [-1,1]){let available=sign<0?n.t:l-n.t;if(available<=EPS)continue;
@@ -99,7 +102,7 @@ export function wallGeometry(walls,openings=[]){
   for(let i=0;i<rays.length;i++){const a=rays[i],b=rays[(i+1)%rays.length],cross=a.ux*b.uy-a.uy*b.ux;if(Math.abs(cross)<EPS)continue;
    const A={x:p.x-a.uy*a.h,y:p.y+a.ux*a.h},B={x:p.x+b.uy*b.h,y:p.y-b.ux*b.h},dx=B.x-A.x,dy=B.y-A.y,t=(dx*b.uy-dy*b.ux)/cross,M={x:A.x+a.ux*t,y:A.y+a.uy*t},limit=4*Math.max(a.h,b.h);
    // A bevel replaces unbounded acute miters, never round caps or inflated walls.
-   const poly=positive(Math.hypot(M.x-p.x,M.y-p.y)<=limit?[{...p},A,M,B]:[{...p},A,B]);if(area(poly)>EPS*EPS){solids.push(poly);patches.push(poly);byWall.get(a.owner)?.push(poly);}
+   const poly=envelope(Math.hypot(M.x-p.x,M.y-p.y)<=limit?[p,A,M,B]:[p,A,B]);if(area(poly)>EPS*EPS){solids.push(poly);patches.push(poly);byWall.get(a.owner)?.push(poly);}
   }
  }
  return {solids,cuts,byWall,patches};

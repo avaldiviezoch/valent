@@ -70,3 +70,6 @@ Lectura arch_project_versions por project_id, precedida de verificación del pro
 
 ## V4.0 DEV — representación arquitectónica derivada
 El alcance nuevo autoriza motor 3D de proyectos. Contratos y fronteras en ARQUITECTURA_3D.md; resultados en QA_3D.md. geometry3d/studio3d/view3d se separan del SVG canónico y de persistencia. core/storage/cloud/SQL intactos. Build ahora genera entradas portada/estudio con Three compartido en assets/runtime, retirando assets/hero.js obsoleto; modelo de bienvenida mantiene assets/models y no sustituye datos del plano. Sin cambio de URL pública ni publicación estable.
+
+## V4.1 — pipeline validado y geometría asincrónica
+Fronteras vigentes en ARQUITECTURA_3D.md y documentos Arquitectónico 01/02. clipping3d normaliza/valida con clipping entero; geometry-worker y geometry-jobs procesan/descartan por componente fuera del hilo UI. app mantiene comandos/persistencia canónicos; view3d presenta diagnóstico y studio3d posee meshes/recursos. El fallo no ejecuta stop global. Sin nuevas bases, tablas, esquema o formato de proyectos; campos desconocidos siguen preservados. Core visual corrige envolventes de uniones autointersectadas. Diagnóstico exportado local con lista blanca, sin telemetría ni datos de cuenta.

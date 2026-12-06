@@ -20,3 +20,6 @@ dialog{border:1px solid var(--line);border-radius:6px;padding:26px;width:min(680
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s;transition-duration:0s;scroll-behavior:auto}}
 /* hidden wins structurally, including flex/grid component roots. */
 .homeScreen[hidden],.libraryScreen[hidden],.studioScreen[hidden],.libraryEmpty[hidden],#notice[hidden],#emptyHint[hidden],#lengthEditor[hidden]{display:none}
+
+/* Component diagnostics share the existing warning role; they never cover the canvas. */
+.geometryWarning{padding:8px 10px;background:#fff4dc;color:#755017;border-top:1px solid #d7bf8c;font-size:11px;max-height:150px;overflow:auto;flex-shrink:0}.geometryWarning[hidden]{display:none}.geometryWarning summary{cursor:pointer;line-height:1.5}.geometryWarning details>div>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.geometryWarning button{font-size:10px;padding:4px 7px;min-height:26px}.geometryWarning small{display:block;margin-top:6px;line-height:1.5}
