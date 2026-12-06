@@ -1,6 +1,6 @@
-import {mountView3D} from './view3d.mjs?v=4.0.0-dev';
-import {mountShell} from './shell.mjs?v=4.0.0-dev';
-import * as G from './core.mjs?v=3.2.0';
+import {mountView3D} from './view3d.mjs?v=4.1.0-dev';
+import {mountShell} from './shell.mjs?v=4.1.0-dev';
+import * as G from './core.mjs?v=4.1.0-dev';
 import * as DB from './storage.mjs?v=3.2.6-dev';
 const $=id=>document.getElementById(id),svg=$('canvas'),NS='http://www.w3.org/2000/svg';
 const L=G.library;let view3d=null;

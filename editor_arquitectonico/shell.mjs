@@ -1,5 +1,5 @@
 // Presentation owns navigation/library DOM; all project operations use app's adapter.
-import {wallGeometry,groups} from './core.mjs';
+import {wallGeometry,groups} from './core.mjs?v=4.1.0-dev';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const cache=new Map();
 export function thumbnail(data){
@@ -33,7 +33,7 @@ export function mountShell(api){
   if(target==='studio')requestAnimationFrame(()=>api.enter());
   if(target==='home'){
    const gen=heroEpoch;
-   import('./assets/runtime/hero.js').then(m=>{if(gen===heroEpoch&&screen==='home')heroDispose=m.mountHero($('modelStage'));}).catch(()=>{});
+   import('./assets/runtime/hero.js?v=4.1.0-dev').then(m=>{if(gen===heroEpoch&&screen==='home')heroDispose=m.mountHero($('modelStage'));}).catch(()=>{});
   }
   const heading=$(target+'Screen').querySelector('h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
  }

@@ -57,3 +57,35 @@ Pruebas de navegación y cambios rápidos incluidas; no equivalen a soak test de
 
 ## Pendientes y límites de release
 Offline aplazada expresamente. Sesión persistente real, segunda cuenta, conflictos reales entre dispositivos, papelera sincronizada, historial remoto y recuperación de contraseña siguen pendientes del bloque remoto; no se probaron aquí y no se declaran aprobados. No cambios Auth/RLS/esquema ni acceso a datos privados. Sin PBR/catalogo GLB/transformadores 3D/niveles/techos/exportación 3D. Componentes densos de hasta el máximo canónico de 600 muros no tienen perfil interactivo completo; los booleanos siguen en hilo principal. Hardware móvil físico y pruebas prolongadas pendientes. Mantener draft y producción sin cambio.
+
+
+# QA V4.1 DEV — 2026-12-06
+
+## Alcance y entorno
+Base main 1311b3e/PR #33 verificada; producción HTTP sigue mostrando V4.0 DEV. Nuevo origen de QA :18841 (inicialmente cero proyectos), exclusivamente fixtures ficticios. Sin login ni datos personales. Node v24.14.0, 2× Xeon Gold 5218 2.30 GHz confirmados; navegador integrado Codex. No móvil físico ni medición total de memoria GPU. Refero MCP vuelve a NO_SUBSCRIPTION; interfaz sigue DESIGN.md (blanco compacto, ámbar solo diagnóstico) y reference lock previo, sin rediseño.
+
+## Automatización ejecutada
+npm ci, npm test, npm run build y npm audit correctos; audit 0 vulnerabilidades. Suite incluye core, IndexedDB, mocks cloud, geometry3d, geometry3d.stress y geometry-jobs. Pruebas del dispatcher en un Worker real de Node con ArrayBuffer transferible; cola con reemplazo, cancelación, dispose y rechazo tanto de resultados como errores tardíos de workers antiguos.
+150 semillas casi coincidentes, overlaps totales/parciales/inversos, agudos, desfases, distintas alturas/espesores, negativos/lejanos, aberturas extremas/próximas a cruces, concavidad, polígonos inválidos y 60 ediciones con deshacer/rehacer. Invariancia de payload comprobada. El caso sintético semilla 1 falla con V4.0 y pasa aquí. NO se recibió ni reprodujo el JSON exacto de [5.4,-8.675]/[6.3,-8.525].
+
+## Medición local de CPU
+Cifras de una ejecución, no promesa de latencia ni FPS. Colineales: 50=12.2 ms/404 triángulos; 100=29.7/804; 300=163.7/2404; 600=329.6/4804. Corpus mixto con diagonales/alturas/espesores: 50=91.9 ms/1028; 100=253.5/2054; 300=1914.8/6162; 600=6940.1/12312. Antes de optimizar validaciones/regiones, ese último caso tomó 19059.4 ms con el motor entero; sigue siendo un límite importante, ahora procesado fuera del hilo UI. No extrapolar los ~330 ms colineales a un plano real denso.
+Navegador, vivienda L y corte: lectura final 808 triángulos, 56 draw calls, 53 geometrías, 2 generaciones de muros, 19.9 ms última tarea de muros, 0.4 ms preparación de escena, 0 pendientes. El panel distingue CPU de tarea y preparación; no mide tiempo GPU ni toda la UI SVG.
+
+## Pruebas de navegador realizadas
+- Importaciones de fixtures V3, semilla 1 y piso inválido. JSON inválido geométricamente para 3D conserva el original y advierte solo el componente; otros pisos/muros/objetos visibles. Exportación local del diagnóstico verificada: IDs/operación/reproducción mínima, sin nombre, cuenta ni credenciales. Se validó con aserciones sobre el archivo descargado. Retransformar el piso fallido mantuvo el contador de muros en 1.
+- Harness qa/v41/harness.html: fallo de worker simulado después de geometría válida conserva ésta en ámbar; reconstrucción elimina fallo y aumenta una generación. No confundir ese fallo inyectado con un fallo natural de la biblioteca. WEBGL_lose_context provocó pérdida y restauración reales en navegador, con modelo idéntico y render recuperado. A→B→A y corte completos también comprobados en harness sin almacenamiento.
+- Aplicación completa: selección SVG→3D y picking 3D→inspector (muro 3m/.15m/2.60m), aplicar altura 2.8m, undo/redo/undo, guardado y recarga, cambio real entre tres proyectos, calidad normal/ligera, cámaras, corte y regreso a 2D. Canvas estudio =0 al volver a biblioteca. Consola final sin errores/warnings capturados.
+- Historial local antes/después de cámaras/corte/reentrada conserva revisiones 3,2,1,0 (creadas por edición/undo/redo/undo); no se añadieron otras. JSON descargado después de operaciones visuales y undo coincide íntegramente con fixtures/v4-qa.json mediante assert.deepEqual.
+- Exportaciones con 3D activo: SVG 19087 bytes, PNG 100604, PDF 171630. PNG y PDF renderizado con Poppler inspeccionados: cotas, áreas/aberturas y mobiliario correctos; PDF sigue A3 raster 1:100. [PDF revisado](qa/v41/pdf-export.png).
+- Importación V2, papelera/revisiones y separación por dueño pasan en pruebas del núcleo/IndexedDB; no se presentan como un nuevo recorrido autenticado ni como QA completo entre dispositivos. Flujos no repetidos en navegador en este bloque conservan su evidencia histórica, no aprobación nueva.
+
+## Evidencia visual real
+[1920×1080 split](qa/v41/split-1920.jpg), [1440×900 perspectiva](qa/v41/3d-1440.jpg), [1280×720 plano completo](qa/v41/2d-1280.jpg), [1024×768 split](qa/v41/split-1024.jpg), [390×844 3D](qa/v41/mobile-390.jpg), [candidato final 1280×720](qa/v41/final-1280.jpg). Móvil usa vistas individuales; panel plegable. [Fallo natural de piso](qa/v41/partial.jpg), [última geometría válida degradada](qa/v41/degraded.jpg), [semilla 1 corregida](qa/v41/seed1.jpg). Se corrigió ruido de clipping coplanar detectado visualmente en tapas; 1440 y captura final repetidas después del ajuste, sin alterar altura canónica.
+
+## Limitaciones y continuación
+No prueba de fuga de horas, GPU física móvil, primera persona/colisiones, PBR, catálogo GLB o edición por gizmos. El corpus finito no garantiza toda topología posible. Falta JSON original para cerrar la incidencia exacta. Nube: sesión persistente real, segunda cuenta, conflictos entre dispositivos, papelera e historial remotos, recuperación de contraseña y offline aplazada siguen pendientes. Sin cambios de esquema/SQL/Auth/RLS/storage/cloud. V02_ORIGINAL conserva SHA256 939e938a81e3e888a6958945242aa688c3bd766ff184dcba7861f2b101b316a3. Candidato local/PR no equivale a publicado ni estable.
+
+
+## Seguimiento V4.1 — cámara durante una tarea pendiente
+Se detectó que el primer encuadre automático podía restablecer isométrica aunque el usuario hubiera elegido Superior durante el worker. Corregido en b4fa55c: el encuadre respeta cameraKind. Harness con respuesta deliberadamente demorada 500 ms: Superior antes de terminar, final con 0 tareas pendientes y N 0°, JSON idéntico. [Captura final de la prueba](qa/v41/late-top-camera.jpg). Es una latencia simulada para probar orden asíncrono, no una medición de velocidad del equipo. Build recompilado; resto de geometría sin cambios respecto de la suite completa aprobada. PR #34 es draft hacia main; GitHub no reporta check-runs configurados para el candidato, no se atribuyen comprobaciones CI inexistentes.

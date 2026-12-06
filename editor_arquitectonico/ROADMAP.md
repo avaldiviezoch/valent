@@ -60,3 +60,6 @@ V3.3 DEV, base 4a394d9 de editor/auth-respaldo-privado. Portada, cuenta integrad
 
 ## V4.0 — alcance autorizado y candidato DEV
 La fila histórica «V4 futuro» queda sustituida por ROADMAP_3D.md: primera fase implementada en rama independiente, QA geométrico/local/navegador ejecutado. V4.1–V4.7 pendientes, sin controles ficticios. Release estable sigue retenido por los mismos pendientes de persistencia remota; offline continúa aplazada. No merge de main ni cambio de URL pública.
+
+## Alcance vigente 2026-12-06 — V4.1 a V5.0
+La numeración histórica de evolución queda sustituida por ROADMAP_3D.md y Arquitectónico 01–08. V4.0 DEV está publicado por PR #33; V4.1 es candidato de estabilidad/worker, no estable. Edición 3D → ambientes/niveles → biblioteca → materiales → recorridos → presupuesto → consolidación siguen pendientes en ese orden. No marcar tareas por tener documentación ni avanzar sobre una incidencia sin diagnóstico. Persistencia remota y offline aplazada conservan los pendientes históricos.

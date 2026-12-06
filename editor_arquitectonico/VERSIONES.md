@@ -73,3 +73,6 @@ Pruebas locales/Node/exports y capturas de cinco tamaños realizadas; nube real 
 
 ## V4.0 DEV — motor arquitectónico 3D · 2026-12-03
 Rama editor/motor-arquitectonico-3d basada en rediseño 051cff5 verificado. Muros por envolventes poligonales, uniones y huecos físicos, pisos existentes, mobiliario procedural proporcional, cámaras y selección vinculada. Vistas 2D/split/3D, corte/ocultamiento reversibles, caché por componente y render bajo demanda. Three/esbuild conservados; polyclip-ts 0.16.8 añadido con licencias. Sin migración o segundo modelo; JSON y DB preservados. Pruebas/limitaciones en QA_3D.md; producción retenida por pendientes críticos heredados.
+
+## V4.1 DEV — estabilidad y procesamiento 3D · 2026-12-06
+Base main 1311b3e (V4.0 publicado por PR #33). Corrige anillos de uniones, normaliza y valida booleanos con clipping entero; worker/cola cancelable, retención y diagnóstico por componente, recuperación WebGL, calidad y corte completo. Sin migración ni cambios de contrato/persistencia. QA local y corpus reproducible aprobados; incidencia exacta pendiente del JSON original y QA remoto heredado pendiente. No estable ni publicado por tener rama/PR. Fases V4.2–V5.0 en documentos Arquitectónico 03–08, todavía no implementadas.

@@ -7,6 +7,8 @@
 
 Reproducir: npm ci; python scripts/model.py; npm run build desde editor_arquitectonico. Pages no necesita ejecutar Python ni npm: los assets generados se incluyen en Git. SHA/versión de paquetes fijados en package-lock.json.
 
-- polyclip-ts 0.16.8 (MIT), https://github.com/luizbarboza/polyclip-ts ; licencia vendor/POLYCLIP-LICENSE.txt. Dependencias transitivas bignumber.js (MIT, vendor/BIGNUMBER-LICENSE.md) y splaytree-ts (MIT, vendor/SPLAYTREE-LICENSE.txt), versiones exactas en lockfile.
+- Clipping V4.1: clipper-lib 6.4.2, https://github.com/junmer/clipper-lib (Boost Software License 1.0); licencia vendor/CLIPPER-BOOST-LICENSE.txt y cabeceras originales vendor/CLIPPER-ATTRIBUTIONS.txt. Incluye JSBN de Tom Wu: licencia completa vendor/JSBN-LICENSE.txt, obtenida del espejo del paquete JSBN (la URL Stanford original no fue accesible). Sin dependencia Angular ni otros frameworks.
 - Earcut 3.0.2 incluido internamente en Three.js, ISC, https://github.com/mapbox/earcut/tree/v3.0.2 ; licencia vendor/EARCUT-LICENSE.txt. Se usa ShapeUtils de Three; no segunda dependencia Earcut.
 - Mobiliario del estudio: geometría procedural original proporcional al objeto canónico; sin GLB externo. El GLB de bienvenida no representa proyectos del usuario.
+
+El runtime actual incluye geometry-worker.js y comparte módulos hash. build-manifest.json limita retención a una generación previa para clientes abiertos; el shared antiguo pasivo no es otro modelador activo. polyclip-ts/bignumber/splaytree ya no son dependencias ni runtime activo de V4.1. La investigación y licencias históricas siguen en Git.
