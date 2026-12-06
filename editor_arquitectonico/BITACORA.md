@@ -103,3 +103,9 @@ Implementación 1482790 publicada en editor/motor-arquitectonico-3d. PR draft [#
 
 ### Entrega de revisión V4.1
 Implementación 09dc254 publicada en editor/estabilidad-v41; PR draft [#34](https://github.com/avaldiviezoch/valent/pull/34) hacia main 1311b3e. Respaldo remoto restore/editor-pre-v41-20261206 verificado al mismo main. Seguimiento b4fa55c: corregido encuadre Superior elegido durante trabajo pendiente, probado con demora controlada y captura late-top-camera.jpg; runtime recompilado. Producción continúa V4.0 DEV, sin merge ni despliegue del candidato. No check-runs en GitHub; pruebas locales/navegador sí ejecutadas. Pendientes/reproducción exacta y fases siguientes permanecen documentados; no se requiere aprobación para continuar mejoras independientes dentro del alcance autorizado.
+
+## 2026-12-06 — portada interactiva solicitada por el propietario
+- Adjunto d73d7526 idéntico por SHA256 al brief anterior 176bebbd; nueva prioridad: casa que responda al mouse con el mismo motor 3D. Verificado main 3836f18, PR #34 integrado; nueva rama editor/portada-interactiva desde main.
+- Extendida la responsabilidad de hero.mjs: órbita suave desde toda la portada, retorno y pausa; límites compartidos con encuadre preventivo para evitar recorte, sin movimiento automático permanente. Three/GLB y referencia editorial conservados. Queries de carga actualizadas a 4.1.1-dev.
+- Pruebas completas npm test, build y revisión visual real con capturas de extremos/escritorio/móvil en qa/hero. Corregido recorte encontrado; navegación desmonta contexto y permite volver. DIAGNOSTICO distingue pruebas ejecutadas de revisión estática de accesibilidad.
+- Alcance exclusivo editor_arquitectonico; sin cambios de persistencia, coordenadas, Supabase ni V02_ORIGINAL. Pendientes del motor V4.2–V5.0 y QA remoto continúan abiertos. Candidato para revisión, no se presenta como release estable.
