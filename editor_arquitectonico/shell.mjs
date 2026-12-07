@@ -33,7 +33,7 @@ export function mountShell(api){
   if(target==='studio')requestAnimationFrame(()=>api.enter());
   if(target==='home'){
    const gen=heroEpoch;
-   import('./assets/runtime/hero.js?v=4.1.0-dev').then(m=>{if(gen===heroEpoch&&screen==='home')heroDispose=m.mountHero($('modelStage'));}).catch(()=>{});
+   import('./assets/runtime/hero.js?v=4.1.1-dev').then(m=>{if(gen===heroEpoch&&screen==='home')heroDispose=m.mountHero($('modelStage'));}).catch(()=>{});
   }
   const heading=$(target+'Screen').querySelector('h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
  }

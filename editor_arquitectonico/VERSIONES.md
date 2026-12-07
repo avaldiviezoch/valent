@@ -76,3 +76,6 @@ Rama editor/motor-arquitectonico-3d basada en rediseño 051cff5 verificado. Muro
 
 ## V4.1 DEV — estabilidad y procesamiento 3D · 2026-12-06
 Base main 1311b3e (V4.0 publicado por PR #33). Corrige anillos de uniones, normaliza y valida booleanos con clipping entero; worker/cola cancelable, retención y diagnóstico por componente, recuperación WebGL, calidad y corte completo. Sin migración ni cambios de contrato/persistencia. QA local y corpus reproducible aprobados; incidencia exacta pendiente del JSON original y QA remoto heredado pendiente. No estable ni publicado por tener rama/PR. Fases V4.2–V5.0 en documentos Arquitectónico 03–08, todavía no implementadas.
+
+## V4.1.1 DEV — portada interactiva · 2026-12-06
+Base main 3836f18 (PR #34 integrado). Misma maqueta GLB/Three.js: órbita suave ligada al puntero de toda la portada, retorno al salir, pausa al ocultar/desenfocar y respeto de movimiento reducido. Encuadre para todo el recorrido en escritorio y móvil. Recursos/eventos se liberan al navegar. Sin cambios de modelo, almacenamiento o motor del estudio. Candidato en editor/portada-interactiva; publicación estable y fases V4.2–V5 siguen sujetas a los pendientes registrados.
