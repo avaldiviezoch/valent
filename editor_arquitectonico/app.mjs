@@ -1,4 +1,4 @@
-import {mountView3D} from './view3d.mjs?v=4.1.0-dev';
+import {mountView3D} from './view3d.mjs?v=4.1.2-dev.1';
 import {mountShell} from './shell.mjs?v=4.1.1-dev';
 import * as G from './core.mjs?v=4.1.0-dev';
 import * as DB from './storage.mjs?v=3.2.6-dev';
