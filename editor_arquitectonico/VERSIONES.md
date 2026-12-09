@@ -86,3 +86,5 @@ Base main 3836f18 (PR #34 integrado). Misma maqueta GLB/Three.js: órbita suave 
 
 ## V4.1.2 DEV — base gráfica arquitectónica · 2026-12-09
 Base main 316dece (V4.1.1 integrado por #35). Añade estilo Arquitectónico · inicial con IBL procedural PMREM, materiales PBR/vidrio, texturas métricas originales para acabados de piso existentes, sombras y recuperación/cleanup. Corrige encuadre ortográfico al cambiar proporciones de viewport. Sin migración, nuevas dependencias ni modelo paralelo. Primer incremento Bloque A de ARQUITECTONICO_09_VISUALIZACION_REALISTA.md; no acredita fotorrealismo, catálogo GLB, muebles paramétricos, iluminación editable ni render HD. Pruebas locales/navegador realizadas y limitaciones registradas; solo candidato DEV, no producción. V4.2–V5.0 mantienen numeración.
+
+Seguimiento final: PR #40 es borrador de continuación de #36, ya integrado externamente. Main 0c24d5d incorporado hacia la rama sin alterar el editor validado; otros aplicativos y la copia dev publicada se conservan. V4.1.3 no desplegada en producción.

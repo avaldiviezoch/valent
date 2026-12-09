@@ -1,7 +1,7 @@
 # Arquitectónico 09 — visualización realista e interiores
 
 ## Actualización vigente — V4.1.3 DEV · 2026-12-09
-Continuación de V4.1.2 (`6811264`) en la misma rama y PR #36. Los apartados V4.1.2 siguientes conservan el diagnóstico histórico; esta sección los actualiza. No merge, publicación estable ni modificación de proyectos personales. Verificación final: main avanzó externamente a 0c24d5d (publicación V4.1.2); contiene 6811264 y su árbol del editor coincide con esa base. Esta entrega conserva la rama y no integra ese release nuevamente.
+Continuación de V4.1.2 (`6811264`) en la misma rama y PR #36. Los apartados V4.1.2 siguientes conservan el diagnóstico histórico; esta sección los actualiza. No merge, publicación estable ni modificación de proyectos personales. Verificación final: main avanzó externamente a 0c24d5d (publicación V4.1.2); contiene 6811264 y su árbol del editor coincide con esa base. El PR #36 ya estaba integrado/cerrado; la continuación está en PR #40. Se incorporó main hacia esta rama sin conflictos para conservar editor_arquitectonico_dev exactamente como fue publicado. No se integró V4.1.3 hacia main.
 
 ### Bloque A implementado
 HDRI fotográfico local Studio Small 09, 1K, 1,615,248 bytes, Sergej Majboroda / Poly Haven CC0; licencia, origen y SHA256 en assets/environments/manifest.json. Carga cancelable, PMREM diferido y compileAsync al activar Arquitectónico; estado visible mientras prepara. RoomEnvironment queda como fallback explícito. La compilación inicial de AO todavía puede producir un frame costoso: no se promete arranque instantáneo.
@@ -86,3 +86,5 @@ Aceptar este incremento por diferencia visual real, controles funcionales, compa
 1. Optimizar calentamiento inicial de IBL/shaders y perfilar GPU antes de elevar presupuesto; añadir AO compatible con clipping/vidrio solo con mediciones y fallback de calidad explícito.
 2. Bloque B / Arquitectónico 06: definir y validar referencias opcionales a materiales por componente (ID estable, escala física, rotación, patrón/pieza/junta), preservar extras históricos y probar import/export/undo/duplicación/reapertura. Luego catálogo original/CC0 pequeño, licencias/manifiestos y edición real.
 3. Bloque C: contrato dimensional compatible y comandos compartidos antes de geometrías detalladas de cocina. No adelantar catálogos o controles ficticios.
+
+Seguimiento final: PR #40 es borrador de continuación de #36, ya integrado externamente. Main 0c24d5d incorporado hacia la rama sin alterar el editor validado; otros aplicativos y la copia dev publicada se conservan. V4.1.3 no desplegada en producción.

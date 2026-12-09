@@ -123,3 +123,5 @@ Implementación 09dc254 publicada en editor/estabilidad-v41; PR draft [#34](http
 
 ### Entrega DEV de Arquitectónico 09
 Implementación b1dc2b0 en editor/visualizacion-realista; PR draft [#36](https://github.com/avaldiviezoch/valent/pull/36) hacia main 316dece. Rama de restauración remota restore/editor-pre-realista-20261209 verificada en esa base. Sin merge ni despliegue por instrucción del propietario. Vista previa :18843 con fixtures exclusivamente. Primera entrega A inicial, no modo realista completo; siguientes pasos y límites explícitos en Arquitectónico 09.
+
+Seguimiento final: PR #40 es borrador de continuación de #36, ya integrado externamente. Main 0c24d5d incorporado hacia la rama sin alterar el editor validado; otros aplicativos y la copia dev publicada se conservan. V4.1.3 no desplegada en producción.
