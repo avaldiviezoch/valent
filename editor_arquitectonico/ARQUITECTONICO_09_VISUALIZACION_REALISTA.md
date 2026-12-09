@@ -1,7 +1,7 @@
 # Arquitectónico 09 — visualización realista e interiores
 
 ## Actualización vigente — V4.1.3 DEV · 2026-12-09
-Continuación de V4.1.2 (`6811264`) en la misma rama y PR #36. Los apartados V4.1.2 siguientes conservan el diagnóstico histórico; esta sección los actualiza. No merge, publicación estable ni modificación de proyectos personales.
+Continuación de V4.1.2 (`6811264`) en la misma rama y PR #36. Los apartados V4.1.2 siguientes conservan el diagnóstico histórico; esta sección los actualiza. No merge, publicación estable ni modificación de proyectos personales. Verificación final: main avanzó externamente a 0c24d5d (publicación V4.1.2); contiene 6811264 y su árbol del editor coincide con esa base. Esta entrega conserva la rama y no integra ese release nuevamente.
 
 ### Bloque A implementado
 HDRI fotográfico local Studio Small 09, 1K, 1,615,248 bytes, Sergej Majboroda / Poly Haven CC0; licencia, origen y SHA256 en assets/environments/manifest.json. Carga cancelable, PMREM diferido y compileAsync al activar Arquitectónico; estado visible mientras prepara. RoomEnvironment queda como fallback explícito. La compilación inicial de AO todavía puede producir un frame costoso: no se promete arranque instantáneo.
@@ -18,7 +18,7 @@ Inspector en propiedades: selección, 14 miniaturas generadas con el mismo muest
 Base color sRGB y bump sin espacio de color, resolución 256², UV en metros para pisos y caras de objetos. Sin estiramiento para llenar un ambiente. Texturas procedurales originales, no muestras de un fabricante. Caché LRU de ocho pares de buffers (4 MiB CPU antes de mipmaps); rotación, escala y rugosidad reutilizan el bake. Variantes activas sólo para asignaciones usadas, con poda/dispose; el límite LRU no equivale a un límite de toda la memoria GPU o de todos los materiales usados simultáneamente.
 
 ### Bloque C: primer módulo implementado y continuación
-furniture.mjs deriva 11 paneles para cabinet-base: cuerpo, dos puertas con juntas, tiradores, zócalo y encimera. width/depth describen cuerpo, height incluye encimera, elevation eleva el conjunto, r conserva orientación en planta. Defaults: 0.6×0.6×0.9 m, elevación 0, tablero 0.018 m, encimera 0.035 m, zócalo 0.1 m. La encimera sobresale 0.01 m por lado en ancho y 0.015 m por lado en profundidad. Materiales de cuerpo/puertas/encimera independientes. Validación de dimensiones incompatibles y null. Inserción por Mobiliario y edición por propiedades, selección por ID, undo/redo sin segundo modelo persistente.
+furniture.mjs deriva 11 paneles para cabinet-base: cuerpo, dos puertas con juntas, tiradores, zócalo y encimera. width/depth describen cuerpo, height incluye encimera, elevation eleva el conjunto, rotation conserva orientación en planta. Defaults: 0.6×0.6×0.9 m, elevación 0, tablero 0.018 m, encimera 0.035 m, zócalo 0.1 m. La encimera sobresale 0.01 m por lado en ancho y 0.015 m por lado en profundidad. Materiales de cuerpo/puertas/encimera independientes. Validación de dimensiones incompatibles y null. Inserción por Mobiliario y edición por propiedades, selección por ID, undo/redo sin segundo modelo persistente.
 
 No se convierten muebles históricos. Pendientes: reposteros altos, cajones, islas, esquineros, vitrinas, alineación/colisiones, encimeras continuas y catálogo GLB. Continuar desde cabinetPanels/validateCabinet, agregando tipos explícitos y comandos existentes, nunca inferir tipología desde cajas históricas. Esta cocina ficticia demuestra módulos individuales; no es una cocina completa ni certifica factibilidad constructiva.
 
