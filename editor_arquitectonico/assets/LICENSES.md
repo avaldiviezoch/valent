@@ -12,3 +12,6 @@ Reproducir: npm ci; python scripts/model.py; npm run build desde editor_arquitec
 - Mobiliario del estudio: geometría procedural original proporcional al objeto canónico; sin GLB externo. El GLB de bienvenida no representa proyectos del usuario.
 
 El runtime actual incluye geometry-worker.js y comparte módulos hash. build-manifest.json limita retención a una generación previa para clientes abiertos; el shared antiguo pasivo no es otro modelador activo. polyclip-ts/bignumber/splaytree ya no son dependencias ni runtime activo de V4.1. La investigación y licencias históricas siguen en Git.
+
+## HDRI Studio Small 09
+Sergej Majboroda / Poly Haven, CC0-1.0. Recurso HDR fotográfico local 1K, sin modificaciones. Fuente/licencia/checksum/tamaño en environments/manifest.json. https://polyhaven.com/a/studio_small_09 · https://polyhaven.com/license . No se redistribuyen renders de ejemplo ni imagen privada del propietario. Texturas y muestras del catálogo de materiales generadas por materials.mjs, originales del proyecto.

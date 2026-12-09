@@ -1,5 +1,9 @@
 # Diagnóstico técnico de recuperación — 2026-12-03
 
+## Estado V4.1.3 DEV — 2026-12-09
+Implementación y QA en rama editor/visualizacion-realista, continuidad PR #36. Materiales editables y gabinete inicial funcionales; HDRI/GTAO agregan profundidad con costo inicial aún visible. No se modifica arquitectura de almacenamiento, autenticación o geometría canónica por estilo/preview. No afirmar fotorrealismo final, GPU/FPS medidos, catálogo completo o V5 terminado. Matriz de pruebas, métricas CPU y pendientes en Arquitectónico 09.
+
+
 ## Verificación V3.2 — cotas
 
 Se reprodujo el perfil de 3.45, 0.20, 0.40, 2.70, 0.24 y 2.31 m, con puerta y ventana. Se añadieron casos con salientes de 0.10/0.15 m y direcciones invertidas. Se revisaron capturas reales del navegador a varios niveles de zoom: bandas compartidas en los tramos colineales, llamadas próximas, todos los valores presentes y auxiliares cortas (16 px en el perfil base). La inspección visual llevó a corregir textos verticales y una llamada de 0.10 m que inicialmente invadía un muro; no se consideró suficiente la simple ausencia de solapamientos entre textos.

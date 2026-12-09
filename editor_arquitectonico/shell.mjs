@@ -1,5 +1,5 @@
 // Presentation owns navigation/library DOM; all project operations use app's adapter.
-import {wallGeometry,groups} from './core.mjs?v=4.1.0-dev';
+import {wallGeometry,groups} from './core.mjs?v=4.1.3-dev.2';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const cache=new Map();
 export function thumbnail(data){

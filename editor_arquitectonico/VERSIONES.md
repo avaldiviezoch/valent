@@ -1,5 +1,9 @@
 # Versiones del editor arquitectónico
 
+## V4.1.3 DEV — 2026-12-09 · PR #36
+HDRI local CC0, GTAO con clipping/transparencias, tres perfiles; materiales editables opcionales y 14 miniaturas, preview/confirm/undo, patrones métricos; primer gabinete inferior paramétrico. Continúa desde V4.1.2 en editor/visualizacion-realista. Pruebas locales y navegador correctos; documentación/evidencia en Arquitectónico 09. Sin publicación estable ni merge a main; catálogo completo y render HD pendientes.
+
+
 ## V02_ORIGINAL — Fase 0 — 2026-12-03
 
 - Publicación del HTML original sin cambios funcionales ni visuales.

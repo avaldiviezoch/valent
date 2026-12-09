@@ -1,5 +1,9 @@
 # Arquitectónico 06 — materiales y acabados
 
+## Incremento implementado V4.1.3 DEV
+Bloque B inicial funcional: contrato opcional finishes por elemento/componente, 14 presets, miniaturas originales, inspector con preview temporal y confirmación mediante historial, patrones métricos y persistencia compatible. Detalle contractual, rangos, pruebas y límites en ARQUITECTONICO_09_VISUALIZACION_REALISTA.md. No migración ni conversión automática. Permanecen pendientes fichas de fabricantes, mapas PBR externos completos, catálogo comercial y las etapas futuras descritas abajo; esta entrega no completa V4.5.
+
+
 ## Objetivo y estado real
 V4.5, pendiente de implementación. Alcance del encargo 2026-12-06; no forma parte de la entrega V4.1 ni tiene herramientas visibles ficticias. V5.0 consolidará las fases y su QA, sin convertir el editor personal en plataforma empresarial.
 

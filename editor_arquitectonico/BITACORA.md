@@ -1,5 +1,9 @@
 # Bitácora de desarrollo — Editor arquitectónico
 
+## 2026-12-09 — V4.1.3 DEV, continuación PR #36
+Implementados materials/furniture/inspector/AO, HDRI CC0 local, integración y fixture sintético. QA detectó y corrigió control ambient3d ausente en HTML, consumo de actualización de sombras durante normal pass y encuadre de perspectiva al cambiar a móvil. Se separó salida de color de activación AO para comparación justa; coalescing de previews y cache de bakes evitan trabajo redundante. npm ci/test/build/audit correctos, auditoría 0; navegador/exportados verificaron preview sin persistir, dos confirmaciones sin alterar dimensiones, undo/redo, inserción/altura/elevación, guardar/reabrir/duplicar/cambiar proyecto y picking. Capturas qa/v413 y resultados detallados en Arquitectónico 09. V02 intacta, sin tocar otros aplicativos ni publicar producción. Continuar desde cabinet-base validado hacia tipos explícitos de muebles, sin conversión de históricos.
+
+
 Registro cronológico de trabajo y continuidad, obligatorio al cerrar cada bloque. No sustituye a VERSIONES.md (versiones), ROADMAP.md (prioridades), DIAGNOSTICO.md (evidencia), ARQUITECTURA.md (contratos) ni REGLAS_NO_NEGOCIABLES.md (protecciones). Añadir entradas nuevas sin borrar las anteriores. Separar implementado, verificado y pendiente. No incluir credenciales, tokens, identificadores de planos reales ni geometría privada.
 
 ## 2026-12-03 — Bloque de persistencia remota

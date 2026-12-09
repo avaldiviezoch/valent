@@ -1,0 +1,574 @@
+{
+  "version": 3,
+  "units": "m",
+  "name": "QA V4.1.3 · nogal y melamina",
+  "walls": [
+    {
+      "id": "k0",
+      "x1": 0,
+      "y1": 0,
+      "x2": 6,
+      "y2": 0,
+      "thick": 0.15,
+      "height": 2.7,
+      "finishes": {
+        "surface": {
+          "id": "paint-white",
+          "name": "Pintura blanca",
+          "color": "#eeece5",
+          "texture": "none",
+          "roughness": 0.9,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.6,
+          "pieceLength": 0.6,
+          "pattern": "straight",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        }
+      }
+    },
+    {
+      "id": "k1",
+      "x1": 6,
+      "y1": 0,
+      "x2": 6,
+      "y2": 4,
+      "thick": 0.15,
+      "height": 2.7,
+      "finishes": {
+        "surface": {
+          "id": "paint-white",
+          "name": "Pintura blanca",
+          "color": "#eeece5",
+          "texture": "none",
+          "roughness": 0.9,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.6,
+          "pieceLength": 0.6,
+          "pattern": "straight",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        }
+      }
+    },
+    {
+      "id": "k2",
+      "x1": 6,
+      "y1": 4,
+      "x2": 0,
+      "y2": 4,
+      "thick": 0.15,
+      "height": 2.7,
+      "finishes": {
+        "surface": {
+          "id": "paint-white",
+          "name": "Pintura blanca",
+          "color": "#eeece5",
+          "texture": "none",
+          "roughness": 0.9,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.6,
+          "pieceLength": 0.6,
+          "pattern": "straight",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        }
+      }
+    },
+    {
+      "id": "k3",
+      "x1": 0,
+      "y1": 4,
+      "x2": 0,
+      "y2": 0,
+      "thick": 0.15,
+      "height": 2.7,
+      "finishes": {
+        "surface": {
+          "id": "paint-white",
+          "name": "Pintura blanca",
+          "color": "#eeece5",
+          "texture": "none",
+          "roughness": 0.9,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.6,
+          "pieceLength": 0.6,
+          "pattern": "straight",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        }
+      }
+    }
+  ],
+  "doors": [
+    {
+      "id": "kd",
+      "wall": "k2",
+      "t": 0.15,
+      "width": 0.9,
+      "kind": "simple",
+      "swing": 1,
+      "hinge": 0
+    }
+  ],
+  "windows": [
+    {
+      "id": "kw",
+      "wall": "k0",
+      "t": 0.2,
+      "width": 2.4
+    }
+  ],
+  "floors": [
+    {
+      "id": "kf",
+      "name": "Cocina-comedor",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 0,
+          "y": 4
+        }
+      ],
+      "material": "wood",
+      "color": "#f0e5d3",
+      "finishes": {
+        "surface": {
+          "id": "walnut-dark",
+          "name": "Nogal oscuro",
+          "color": "#61412c",
+          "texture": "wood",
+          "roughness": 0.48,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.2,
+          "pieceLength": 1.2,
+          "pattern": "staggered",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        }
+      }
+    }
+  ],
+  "labels": [],
+  "objects": [
+    {
+      "id": "ko0",
+      "kind": "fridge",
+      "x": 0.55,
+      "y": 0.55,
+      "width": 0.75,
+      "depth": 0.7,
+      "rotation": 0,
+      "layer": "furniture",
+      "finishes": {
+        "surface": {
+          "id": "stainless",
+          "name": "Acero inoxidable",
+          "color": "#b8bfc1",
+          "texture": "none",
+          "roughness": 0.27,
+          "metalness": 0.95,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.6,
+          "pieceLength": 0.6,
+          "pattern": "straight",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        }
+      }
+    },
+    {
+      "id": "ko3",
+      "kind": "table",
+      "x": 3.4,
+      "y": 2.1,
+      "width": 1.6,
+      "depth": 0.8,
+      "rotation": 0,
+      "layer": "furniture"
+    },
+    {
+      "id": "ko4",
+      "kind": "chair",
+      "x": 3,
+      "y": 2.85,
+      "width": 0.45,
+      "depth": 0.45,
+      "rotation": 180,
+      "layer": "furniture"
+    },
+    {
+      "id": "ko5",
+      "kind": "chair",
+      "x": 3.8,
+      "y": 2.85,
+      "width": 0.45,
+      "depth": 0.45,
+      "rotation": 180,
+      "layer": "furniture"
+    },
+    {
+      "id": "cabinet-0",
+      "kind": "cabinet-base",
+      "x": 1.8,
+      "y": 0.35,
+      "width": 0.8,
+      "depth": 0.6,
+      "height": 0.9,
+      "elevation": 0,
+      "rotation": 0,
+      "layer": "furniture",
+      "boardThickness": 0.018,
+      "counterThickness": 0.035,
+      "plinthHeight": 0.1,
+      "finishes": {
+        "body": {
+          "id": "melamine-beige",
+          "name": "Melamina beige mate",
+          "color": "#c5bba7",
+          "texture": "none",
+          "roughness": 0.82,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.6,
+          "pieceLength": 0.6,
+          "pattern": "straight",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        },
+        "doors": {
+          "id": "melamine-beige",
+          "name": "Melamina beige mate",
+          "color": "#c5bba7",
+          "texture": "none",
+          "roughness": 0.82,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.6,
+          "pieceLength": 0.6,
+          "pattern": "straight",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        },
+        "countertop": {
+          "id": "walnut-natural",
+          "name": "Nogal natural",
+          "color": "#a67646",
+          "texture": "wood",
+          "roughness": 0.48,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.2,
+          "pieceLength": 1.2,
+          "pattern": "staggered",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        }
+      }
+    },
+    {
+      "id": "cabinet-1",
+      "kind": "cabinet-base",
+      "x": 2.6,
+      "y": 0.35,
+      "width": 0.8,
+      "depth": 0.6,
+      "height": 0.9,
+      "elevation": 0,
+      "rotation": 0,
+      "layer": "furniture",
+      "boardThickness": 0.018,
+      "counterThickness": 0.035,
+      "plinthHeight": 0.1,
+      "finishes": {
+        "body": {
+          "id": "melamine-beige",
+          "name": "Melamina beige mate",
+          "color": "#c5bba7",
+          "texture": "none",
+          "roughness": 0.82,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.6,
+          "pieceLength": 0.6,
+          "pattern": "straight",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        },
+        "doors": {
+          "id": "melamine-beige",
+          "name": "Melamina beige mate",
+          "color": "#c5bba7",
+          "texture": "none",
+          "roughness": 0.82,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.6,
+          "pieceLength": 0.6,
+          "pattern": "straight",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        },
+        "countertop": {
+          "id": "walnut-natural",
+          "name": "Nogal natural",
+          "color": "#a67646",
+          "texture": "wood",
+          "roughness": 0.48,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.2,
+          "pieceLength": 1.2,
+          "pattern": "staggered",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        }
+      }
+    },
+    {
+      "id": "cabinet-2",
+      "kind": "cabinet-base",
+      "x": 3.4,
+      "y": 0.35,
+      "width": 0.8,
+      "depth": 0.6,
+      "height": 0.9,
+      "elevation": 0,
+      "rotation": 0,
+      "layer": "furniture",
+      "boardThickness": 0.018,
+      "counterThickness": 0.035,
+      "plinthHeight": 0.1,
+      "finishes": {
+        "body": {
+          "id": "melamine-beige",
+          "name": "Melamina beige mate",
+          "color": "#c5bba7",
+          "texture": "none",
+          "roughness": 0.82,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.6,
+          "pieceLength": 0.6,
+          "pattern": "straight",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        },
+        "doors": {
+          "id": "melamine-beige",
+          "name": "Melamina beige mate",
+          "color": "#c5bba7",
+          "texture": "none",
+          "roughness": 0.82,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.6,
+          "pieceLength": 0.6,
+          "pattern": "straight",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        },
+        "countertop": {
+          "id": "walnut-natural",
+          "name": "Nogal natural",
+          "color": "#a67646",
+          "texture": "wood",
+          "roughness": 0.48,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.2,
+          "pieceLength": 1.2,
+          "pattern": "staggered",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        }
+      }
+    },
+    {
+      "id": "cabinet-3",
+      "kind": "cabinet-base",
+      "x": 5.6,
+      "y": 1.2,
+      "width": 0.8,
+      "depth": 0.6,
+      "height": 0.9,
+      "elevation": 0,
+      "rotation": 90,
+      "layer": "furniture",
+      "boardThickness": 0.018,
+      "counterThickness": 0.035,
+      "plinthHeight": 0.1,
+      "finishes": {
+        "body": {
+          "id": "melamine-beige",
+          "name": "Melamina beige mate",
+          "color": "#c5bba7",
+          "texture": "none",
+          "roughness": 0.82,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.6,
+          "pieceLength": 0.6,
+          "pattern": "straight",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        },
+        "doors": {
+          "id": "melamine-beige",
+          "name": "Melamina beige mate",
+          "color": "#c5bba7",
+          "texture": "none",
+          "roughness": 0.82,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.6,
+          "pieceLength": 0.6,
+          "pattern": "straight",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        },
+        "countertop": {
+          "id": "walnut-natural",
+          "name": "Nogal natural",
+          "color": "#a67646",
+          "texture": "wood",
+          "roughness": 0.48,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.2,
+          "pieceLength": 1.2,
+          "pattern": "staggered",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        }
+      }
+    },
+    {
+      "id": "cabinet-4",
+      "kind": "cabinet-base",
+      "x": 5.6,
+      "y": 2,
+      "width": 0.8,
+      "depth": 0.6,
+      "height": 0.9,
+      "elevation": 0,
+      "rotation": 90,
+      "layer": "furniture",
+      "boardThickness": 0.018,
+      "counterThickness": 0.035,
+      "plinthHeight": 0.1,
+      "finishes": {
+        "body": {
+          "id": "melamine-beige",
+          "name": "Melamina beige mate",
+          "color": "#c5bba7",
+          "texture": "none",
+          "roughness": 0.82,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.6,
+          "pieceLength": 0.6,
+          "pattern": "straight",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        },
+        "doors": {
+          "id": "melamine-beige",
+          "name": "Melamina beige mate",
+          "color": "#c5bba7",
+          "texture": "none",
+          "roughness": 0.82,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.6,
+          "pieceLength": 0.6,
+          "pattern": "straight",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        },
+        "countertop": {
+          "id": "walnut-natural",
+          "name": "Nogal natural",
+          "color": "#a67646",
+          "texture": "wood",
+          "roughness": 0.48,
+          "metalness": 0,
+          "scale": 1,
+          "rotation": 0,
+          "gloss": 0,
+          "pieceWidth": 0.2,
+          "pieceLength": 1.2,
+          "pattern": "staggered",
+          "groutWidth": 0.002,
+          "groutColor": "#897e6b"
+        }
+      }
+    }
+  ],
+  "dimensions": [],
+  "layers": {
+    "architecture": true,
+    "floors": true,
+    "furniture": true,
+    "electric": true,
+    "plumbing": true,
+    "dimensions": true,
+    "labels": true
+  }
+}
