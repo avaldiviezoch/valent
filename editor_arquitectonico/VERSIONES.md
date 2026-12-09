@@ -79,3 +79,6 @@ Base main 1311b3e (V4.0 publicado por PR #33). Corrige anillos de uniones, norma
 
 ## V4.1.1 DEV — portada interactiva · 2026-12-06
 Base main 3836f18 (PR #34 integrado). Misma maqueta GLB/Three.js: órbita suave ligada al puntero de toda la portada, retorno al salir, pausa al ocultar/desenfocar y respeto de movimiento reducido. Encuadre para todo el recorrido en escritorio y móvil. Recursos/eventos se liberan al navegar. Sin cambios de modelo, almacenamiento o motor del estudio. Candidato en editor/portada-interactiva; publicación estable y fases V4.2–V5 siguen sujetas a los pendientes registrados.
+
+## V4.1.2 DEV — base gráfica arquitectónica · 2026-12-09
+Base main 316dece (V4.1.1 integrado por #35). Añade estilo Arquitectónico · inicial con IBL procedural PMREM, materiales PBR/vidrio, texturas métricas originales para acabados de piso existentes, sombras y recuperación/cleanup. Corrige encuadre ortográfico al cambiar proporciones de viewport. Sin migración, nuevas dependencias ni modelo paralelo. Primer incremento Bloque A de ARQUITECTONICO_09_VISUALIZACION_REALISTA.md; no acredita fotorrealismo, catálogo GLB, muebles paramétricos, iluminación editable ni render HD. Pruebas locales/navegador realizadas y limitaciones registradas; solo candidato DEV, no producción. V4.2–V5.0 mantienen numeración.

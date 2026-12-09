@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node core.test.mjs && node storage.test.mjs && node cloud.test.mjs && node geometry3d.test.mjs && node geometry3d.stress.test.mjs && node geometry-jobs.test.mjs",
+    "test": "node core.test.mjs && node storage.test.mjs && node cloud.test.mjs && node geometry3d.test.mjs && node geometry3d.stress.test.mjs && node geometry-jobs.test.mjs && node architectural-rendering.test.mjs",
     "build": "node scripts/build.mjs"
   },
   "devDependencies": {

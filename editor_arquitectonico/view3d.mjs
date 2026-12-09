@@ -8,10 +8,10 @@ export function mountView3D(api){
  async function ensure(){
   if(!active||mode==='2d')return;if(engine&&sceneId===api.id())return;
   stop();const token=generation;sceneId=api.id();$('threeError').hidden=true;$('threeStatus').textContent='Preparando geometría del proyecto…';
-  loading=import('./assets/runtime/studio3d.js?v=4.1.0-dev').then(({mountStudio3D})=>{
+  loading=import('./assets/runtime/studio3d.js?v=4.1.2-dev.1').then(({mountStudio3D})=>{
    if(token!==generation||!active||mode==='2d')return;
    engine=mountStudio3D(host,{onSelect:api.select,onError:message=>fail(Error(message)),onDiagnostics:diagnostics,onContext:state=>{if(state==='lost')fail(Error('Se interrumpió WebGL. Intentando recuperar la vista; puedes continuar en 2D.'));else $('threeError').hidden=true;}});
-   engine.update(api.project(),api.id(),api.selection());engine.cut($('sectionEnabled').checked?Number($('sectionHeight').value):Infinity);engine.style($('style3d').value);engine.camera($('camera3d').value);engine.quality($('quality3d').value);
+   engine.update(api.project(),api.id(),api.selection());engine.cut($('sectionEnabled').checked?Number($('sectionHeight').value):Infinity);engine.style($('style3d').value);appliedStyle=$('style3d').value;engine.camera($('camera3d').value);engine.quality($('quality3d').value);
   }).catch(e=>{if(token===generation){engine?.dispose();engine=null;fail(e);}}).finally(()=>{if(token===generation)loading=null;});
   await loading;
  }
@@ -33,7 +33,8 @@ export function mountView3D(api){
  $('diagnostic3d').onclick=()=>{if(!engine)return;const blob=new Blob([JSON.stringify(engine.diagnostic(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='diagnostico-geometria-local.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
  $('quality3d').onchange=()=>engine?.quality($('quality3d').value);
  $('camera3d').onchange=()=>engine?.camera($('camera3d').value);
- $('style3d').onchange=()=>engine?.style($('style3d').value);
+ let appliedStyle=$('style3d').value;
+ $('style3d').onchange=()=>{if(!engine)return;try{engine.style($('style3d').value);appliedStyle=$('style3d').value;}catch(e){$('style3d').value=appliedStyle;fail(e);}};
  $('fit3d').onclick=()=>engine?.fit();$('frameSelection3d').onclick=()=>engine?.frameSelection();
  $('reset3d').onclick=()=>{$('camera3d').value='ortho';engine?.reset();};
  $('hideWall3d').onclick=()=>engine?.hideWall();$('showWalls3d').onclick=()=>engine?.showWalls();
