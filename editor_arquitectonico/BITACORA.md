@@ -1,5 +1,9 @@
 # Bitácora de desarrollo — Editor arquitectónico
 
+## 2026-12-09 — V4.1.3 DEV, continuación PR #36
+Implementados materials/furniture/inspector/AO, HDRI CC0 local, integración y fixture sintético. QA detectó y corrigió control ambient3d ausente en HTML, consumo de actualización de sombras durante normal pass y encuadre de perspectiva al cambiar a móvil. Se separó salida de color de activación AO para comparación justa; coalescing de previews y cache de bakes evitan trabajo redundante. npm ci/test/build/audit correctos, auditoría 0; navegador/exportados verificaron preview sin persistir, dos confirmaciones sin alterar dimensiones, undo/redo, inserción/altura/elevación, guardar/reabrir/duplicar/cambiar proyecto y picking. Capturas qa/v413 y resultados detallados en Arquitectónico 09. V02 intacta, sin tocar otros aplicativos ni publicar producción. Continuar desde cabinet-base validado hacia tipos explícitos de muebles, sin conversión de históricos.
+
+
 Registro cronológico de trabajo y continuidad, obligatorio al cerrar cada bloque. No sustituye a VERSIONES.md (versiones), ROADMAP.md (prioridades), DIAGNOSTICO.md (evidencia), ARQUITECTURA.md (contratos) ni REGLAS_NO_NEGOCIABLES.md (protecciones). Añadir entradas nuevas sin borrar las anteriores. Separar implementado, verificado y pendiente. No incluir credenciales, tokens, identificadores de planos reales ni geometría privada.
 
 ## 2026-12-03 — Bloque de persistencia remota
@@ -119,3 +123,11 @@ Implementación 09dc254 publicada en editor/estabilidad-v41; PR draft [#34](http
 
 ### Entrega DEV de Arquitectónico 09
 Implementación b1dc2b0 en editor/visualizacion-realista; PR draft [#36](https://github.com/avaldiviezoch/valent/pull/36) hacia main 316dece. Rama de restauración remota restore/editor-pre-realista-20261209 verificada en esa base. Sin merge ni despliegue por instrucción del propietario. Vista previa :18843 con fixtures exclusivamente. Primera entrega A inicial, no modo realista completo; siguientes pasos y límites explícitos en Arquitectónico 09.
+
+Seguimiento final: PR #40 es borrador de continuación de #36, ya integrado externamente. Main 0c24d5d incorporado hacia la rama sin alterar el editor validado; otros aplicativos y la copia dev publicada se conservan. V4.1.3 no desplegada en producción.
+
+
+## 2026-12-09 — Ajustes de usabilidad 2D (V4.1.3)
+- Cruceta SVG local de 32 px, centro exacto 16/16, halo blanco y trazo oscuro; fallback crosshair. Solo modos muro, puerta, ventana y cota. Se conservan cursores de anotación y mano.
+- Control Cuadrícula 10–100%, valor inicial 55%, modifica únicamente stroke-opacity del patrón existente. Grosor 0.65 px y cálculo de separación/snap sin cambios. Preferencia temporal, no crea historial ni modifica JSON, almacenamiento o nube. Exportaciones siguen excluyendo cuadrícula.
+- Inspección estática de cambios y rutas; prueba interactiva real de cursor y contraste pendiente. No se atribuyen a estos cambios las pruebas previas del PR #40.

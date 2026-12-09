@@ -1,5 +1,9 @@
 # Diagnóstico técnico de recuperación — 2026-12-03
 
+## Estado V4.1.3 DEV — 2026-12-09
+Implementación y QA en rama editor/visualizacion-realista, continuidad PR #36. Materiales editables y gabinete inicial funcionales; HDRI/GTAO agregan profundidad con costo inicial aún visible. No se modifica arquitectura de almacenamiento, autenticación o geometría canónica por estilo/preview. No afirmar fotorrealismo final, GPU/FPS medidos, catálogo completo o V5 terminado. Matriz de pruebas, métricas CPU y pendientes en Arquitectónico 09.
+
+
 ## Verificación V3.2 — cotas
 
 Se reprodujo el perfil de 3.45, 0.20, 0.40, 2.70, 0.24 y 2.31 m, con puerta y ventana. Se añadieron casos con salientes de 0.10/0.15 m y direcciones invertidas. Se revisaron capturas reales del navegador a varios niveles de zoom: bandas compartidas en los tramos colineales, llamadas próximas, todos los valores presentes y auxiliares cortas (16 px en el perfil base). La inspección visual llevó a corregir textos verticales y una llamada de 0.10 m que inicialmente invadía un muro; no se consideró suficiente la simple ausencia de solapamientos entre textos.
@@ -142,3 +146,9 @@ El movimiento anterior solo actuaba sobre modelStage y desplazaba la cámara men
 ## 2026-12-09 — base gráfica V4.1.2 DEV
 Auditoría desde main 316dece; no avances de interiores posteriores a V4.1.1. Implementado primer incremento A descrito en ARQUITECTONICO_09_VISUALIZACION_REALISTA.md. Catálogo/parametría/HD/AO/HDRI fotográfico pendientes. QA real detectó y corrigió recorte al estrechar la cámara ortográfica; cache antiguo de harness descartado antes de tomar métricas. Primera preparación IBL/shaders ~1.6s, reutilización posterior .3ms estilo/3.5ms CPU render en fixture: no FPS ni tiempo GPU.
 Navegador de aplicación en origen ficticio :18843: acabado editado/undo/redo/undo, guardado/reapertura, A→B→A, calidad/cortes/selección. Dos JSON descargados idénticos al fixture validado; historial mantiene revisiones 3,2,1,0 después de acciones visuales. WebGL perdido/restaurado de verdad en harness, sin mutar JSON. Capturas de cinco tamaños; consola sin errores/warnings; móvil sin overflow. npm ci/test/build/audit y suite nueva de recursos aprobados. Invariantes geométricos/V2/DB cubiertos por suites existentes; no QA remoto ni pruebas físicas/prolongadas. V02_ORIGINAL se conserva. Solo DEV; no despliegue.
+
+
+## 2026-12-09 — Ajustes de usabilidad 2D (V4.1.3)
+- Cruceta SVG local de 32 px, centro exacto 16/16, halo blanco y trazo oscuro; fallback crosshair. Solo modos muro, puerta, ventana y cota. Se conservan cursores de anotación y mano.
+- Control Cuadrícula 10–100%, valor inicial 55%, modifica únicamente stroke-opacity del patrón existente. Grosor 0.65 px y cálculo de separación/snap sin cambios. Preferencia temporal, no crea historial ni modifica JSON, almacenamiento o nube. Exportaciones siguen excluyendo cuadrícula.
+- Inspección estática de cambios y rutas; prueba interactiva real de cursor y contraste pendiente. No se atribuyen a estos cambios las pruebas previas del PR #40.
