@@ -1,0 +1,161 @@
+{
+  "version": 3,
+  "units": "m",
+  "name": "QA · cocina-comedor base gráfica",
+  "walls": [
+    {
+      "id": "k0",
+      "x1": 0,
+      "y1": 0,
+      "x2": 6,
+      "y2": 0,
+      "thick": 0.15,
+      "height": 2.7
+    },
+    {
+      "id": "k1",
+      "x1": 6,
+      "y1": 0,
+      "x2": 6,
+      "y2": 4,
+      "thick": 0.15,
+      "height": 2.7
+    },
+    {
+      "id": "k2",
+      "x1": 6,
+      "y1": 4,
+      "x2": 0,
+      "y2": 4,
+      "thick": 0.15,
+      "height": 2.7
+    },
+    {
+      "id": "k3",
+      "x1": 0,
+      "y1": 4,
+      "x2": 0,
+      "y2": 0,
+      "thick": 0.15,
+      "height": 2.7
+    }
+  ],
+  "doors": [
+    {
+      "id": "kd",
+      "wall": "k2",
+      "t": 0.15,
+      "width": 0.9,
+      "kind": "simple",
+      "swing": 1,
+      "hinge": 0
+    }
+  ],
+  "windows": [
+    {
+      "id": "kw",
+      "wall": "k0",
+      "t": 0.2,
+      "width": 2.4
+    }
+  ],
+  "floors": [
+    {
+      "id": "kf",
+      "name": "Cocina-comedor",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 0,
+          "y": 4
+        }
+      ],
+      "material": "wood",
+      "color": "#f0e5d3"
+    }
+  ],
+  "labels": [],
+  "objects": [
+    {
+      "id": "ko0",
+      "kind": "fridge",
+      "x": 0.55,
+      "y": 0.55,
+      "width": 0.75,
+      "depth": 0.7,
+      "rotation": 0,
+      "layer": "furniture"
+    },
+    {
+      "id": "ko1",
+      "kind": "stove",
+      "x": 1.55,
+      "y": 0.5,
+      "width": 0.6,
+      "depth": 0.6,
+      "rotation": 0,
+      "layer": "furniture"
+    },
+    {
+      "id": "ko2",
+      "kind": "sink",
+      "x": 2.55,
+      "y": 0.5,
+      "width": 0.8,
+      "depth": 0.6,
+      "rotation": 0,
+      "layer": "furniture"
+    },
+    {
+      "id": "ko3",
+      "kind": "table",
+      "x": 3.4,
+      "y": 2.1,
+      "width": 1.6,
+      "depth": 0.8,
+      "rotation": 0,
+      "layer": "furniture"
+    },
+    {
+      "id": "ko4",
+      "kind": "chair",
+      "x": 3,
+      "y": 2.85,
+      "width": 0.45,
+      "depth": 0.45,
+      "rotation": 180,
+      "layer": "furniture"
+    },
+    {
+      "id": "ko5",
+      "kind": "chair",
+      "x": 3.8,
+      "y": 2.85,
+      "width": 0.45,
+      "depth": 0.45,
+      "rotation": 180,
+      "layer": "furniture"
+    }
+  ],
+  "dimensions": [],
+  "layers": {
+    "architecture": true,
+    "floors": true,
+    "furniture": true,
+    "electric": true,
+    "plumbing": true,
+    "dimensions": true,
+    "labels": true
+  }
+}
