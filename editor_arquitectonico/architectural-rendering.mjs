@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {finishImage,resolvedFinish} from './materials.mjs';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 // Presentation resources only. No project data, storage, history or geometry jobs.
@@ -28,11 +29,11 @@ export function surfaceSample(kind,size=256){
 }
 
 export function createArchitecturalRendering(renderer,scene,{environmentFactory=()=>new RoomEnvironment(),generatorFactory=()=>new T.PMREMGenerator(renderer)}={}){
- const variants=new Map(),textures=new Map();let environment=null,disposed=false;
+ const variants=new Map(),textures=new Map(),custom=new Map(),sources=new Map();let environment=null,disposed=false,photograph=null;
  function ensureEnvironment(){
   if(environment||disposed)return;
   let room,generator;
-  try{room=environmentFactory();generator=generatorFactory();environment=generator.fromScene(room,0,.1,100,{size:256});}
+  try{room=environmentFactory();generator=generatorFactory();environment=photograph?generator.fromEquirectangular(photograph):generator.fromScene(room,0,.1,100,{size:256});}
   finally{room?.dispose();generator?.dispose();}
  }
  function maps(kind){
@@ -46,7 +47,8 @@ export function createArchitecturalRendering(renderer,scene,{environmentFactory=
   };
   const result={map:make(sample.color,T.SRGBColorSpace),bumpMap:make(sample.height,T.NoColorSpace)};textures.set(kind,result);return result;
  }
- function material(base){
+ function material(base,finish){
+  if(finish)return customMaterial(base,finish);
   if(disposed)throw Error('Recursos gráficos liberados');
   if(variants.has(base))return variants.get(base);
   const key=base.name,mat=key==='glass'?new T.MeshPhysicalMaterial({color:'#edf5f3',roughness:.08,transmission:.75,thickness:.012,ior:1.5,side:T.DoubleSide}):base.clone();
@@ -62,12 +64,35 @@ export function createArchitecturalRendering(renderer,scene,{environmentFactory=
   }
   variants.set(base,mat);return mat;
  }
+ function customMaterial(base,raw){
+  const m=resolvedFinish(raw),key=JSON.stringify([base.name,m]);
+  if(custom.has(key)){custom.get(key).used=true;return custom.get(key).material;}
+  const mat=new T.MeshPhysicalMaterial({color:m.color,roughness:m.roughness,metalness:m.metalness,clearcoat:m.gloss,clearcoatRoughness:Math.max(.05,m.roughness),side:base.side,polygonOffset:base.polygonOffset,polygonOffsetFactor:base.polygonOffsetFactor,polygonOffsetUnits:base.polygonOffsetUnits});
+  const owned=[];
+  if(m.id==='glass-clear'){mat.transmission=.9;mat.ior=1.5;mat.thickness=.012;mat.depthWrite=true;}
+  if(m.texture!=='none'){
+   const sourceKey=JSON.stringify([m.id,m.color,m.texture,m.pattern,m.pieceWidth,m.pieceLength,m.groutWidth,m.groutColor]);
+   if(!sources.has(sourceKey)){
+    const sample=finishImage(m),makeSource=(bytes,colorSpace)=>{const t=new T.DataTexture(bytes,sample.size,sample.size,T.RGBAFormat);t.colorSpace=colorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t;};
+    sources.set(sourceKey,{period:sample.period,map:makeSource(sample.color,T.SRGBColorSpace),bump:makeSource(sample.height,T.NoColorSpace)});
+    if(sources.size>8){const [key,old]=sources.entries().next().value;old.map.dispose();old.bump.dispose();sources.delete(key);}
+   }
+   const source=sources.get(sourceKey);sources.delete(sourceKey);sources.set(sourceKey,source);
+   const clone=t=>{const texture=t.clone();texture.repeat.set(1/(source.period[0]*m.scale),1/(source.period[1]*m.scale));texture.rotation=(m.rotation+(m.pattern==='transverse'?90:0))*Math.PI/180;owned.push(texture);return texture;};
+   // Generated map already includes base color; do not tint it a second time.
+   mat.color.set('#ffffff');mat.map=clone(source.map);mat.bumpMap=clone(source.bump);mat.bumpScale=.001;
+  }
+  mat.name='finish:'+m.id;custom.set(key,{material:mat,owned,used:true});return mat;
+ }
  return {
   material,
+  begin(){for(const item of custom.values())item.used=false;},
+  end(){for(const [key,item] of custom)if(!item.used){item.material.dispose();item.owned.forEach(t=>t.dispose());custom.delete(key);}},
+  photograph(texture){photograph?.dispose();photograph=texture;environment?.dispose();environment=null;},
   activate(enabled){if(disposed)return;if(enabled)ensureEnvironment();scene.environment=enabled?environment.texture:null;scene.environmentIntensity=enabled ? .8 : 1;},
   restore(enabled){if(disposed)return;scene.environment=null;environment?.dispose();environment=null;this.activate(enabled);},
   release(base){variants.get(base)?.dispose();variants.delete(base);},
-  stats(){return {materials:variants.size,textures:textures.size*2,environment:!!environment};},
-  dispose(){if(disposed)return;disposed=true;scene.environment=null;environment?.dispose();environment=null;for(const mat of variants.values())mat.dispose();variants.clear();for(const pair of textures.values())for(const texture of Object.values(pair))texture.dispose();textures.clear();}
+  stats(){return {materials:variants.size,textures:textures.size*2,environment:!!environment,customMaterials:custom.size,customSources:sources.size};},
+  dispose(){if(disposed)return;disposed=true;scene.environment=null;photograph?.dispose();photograph=null;for(const item of custom.values()){item.material.dispose();item.owned.forEach(t=>t.dispose());}custom.clear();for(const source of sources.values()){source.map.dispose();source.bump.dispose();}sources.clear();environment?.dispose();environment=null;for(const mat of variants.values())mat.dispose();variants.clear();for(const pair of textures.values())for(const texture of Object.values(pair))texture.dispose();textures.clear();}
  };
 }

@@ -1,5 +1,9 @@
 # Versiones del editor arquitectónico
 
+## V4.1.3 DEV — 2026-12-09 · PR #36
+HDRI local CC0, GTAO con clipping/transparencias, tres perfiles; materiales editables opcionales y 14 miniaturas, preview/confirm/undo, patrones métricos; primer gabinete inferior paramétrico. Continúa desde V4.1.2 en editor/visualizacion-realista. Pruebas locales y navegador correctos; documentación/evidencia en Arquitectónico 09. Sin publicación estable ni merge a main; catálogo completo y render HD pendientes.
+
+
 ## V02_ORIGINAL — Fase 0 — 2026-12-03
 
 - Publicación del HTML original sin cambios funcionales ni visuales.
@@ -82,3 +86,11 @@ Base main 3836f18 (PR #34 integrado). Misma maqueta GLB/Three.js: órbita suave 
 
 ## V4.1.2 DEV — base gráfica arquitectónica · 2026-12-09
 Base main 316dece (V4.1.1 integrado por #35). Añade estilo Arquitectónico · inicial con IBL procedural PMREM, materiales PBR/vidrio, texturas métricas originales para acabados de piso existentes, sombras y recuperación/cleanup. Corrige encuadre ortográfico al cambiar proporciones de viewport. Sin migración, nuevas dependencias ni modelo paralelo. Primer incremento Bloque A de ARQUITECTONICO_09_VISUALIZACION_REALISTA.md; no acredita fotorrealismo, catálogo GLB, muebles paramétricos, iluminación editable ni render HD. Pruebas locales/navegador realizadas y limitaciones registradas; solo candidato DEV, no producción. V4.2–V5.0 mantienen numeración.
+
+Seguimiento final: PR #40 es borrador de continuación de #36, ya integrado externamente. Main 0c24d5d incorporado hacia la rama sin alterar el editor validado; otros aplicativos y la copia dev publicada se conservan. V4.1.3 no desplegada en producción.
+
+
+## 2026-12-09 — Ajustes de usabilidad 2D (V4.1.3)
+- Cruceta SVG local de 32 px, centro exacto 16/16, halo blanco y trazo oscuro; fallback crosshair. Solo modos muro, puerta, ventana y cota. Se conservan cursores de anotación y mano.
+- Control Cuadrícula 10–100%, valor inicial 55%, modifica únicamente stroke-opacity del patrón existente. Grosor 0.65 px y cálculo de separación/snap sin cambios. Preferencia temporal, no crea historial ni modifica JSON, almacenamiento o nube. Exportaciones siguen excluyendo cuadrícula.
+- Inspección estática de cambios y rutas; prueba interactiva real de cursor y contraste pendiente. No se atribuyen a estos cambios las pruebas previas del PR #40.

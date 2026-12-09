@@ -1,5 +1,12 @@
 # Investigación V4.0 — 2026-12-03
 
+## Investigación aplicada V4.1.3 DEV
+- GTAOPass oficial: https://threejs.org/docs/pages/GTAOPass.html ; SSAOPass: https://threejs.org/docs/pages/SSAOPass.html . Inspección del código instalado Three 0.187: GTAO permite G-buffer externo y mejora profundidad a mayor costo; SSAO también requiere cuidado con overrideMaterial/transparencias. Elegido GTAO con normales/profundidad opacas propias, resolución reducida y perfiles; no sumar ambos efectos. Path tracing/GI aplazados por costo y alcance.
+- HDRLoader, PMREMGenerator y WebGLRenderer.compileAsync: documentación/código oficial de la versión instalada; carga local cancelable y compilación asíncrona. No cambio de motor ni dependencia.
+- HDRI fotográfico Studio Small 09: https://polyhaven.com/a/studio_small_09 ; autor Sergej Majboroda; CC0 https://polyhaven.com/license . Sólo recurso 1K local con manifest/checksum. Texturas y miniaturas del catálogo son muestreo procedural original, sin descargas masivas. Licencias en assets/LICENSES.md.
+- Se mantiene DESIGN.md y el reference lock visual existente; extensión compacta del inspector. No se atribuye investigación visual nueva a Refero: el acceso live no está disponible en esta sesión.
+
+
 ## Alcance y reference lock
 Mismo producto y sistema DESIGN.md. Selector compacto 2D / 2D+3D / 3D, panel de cámara local y fondo neutro. Dominante: Shapr3D para claridad del viewport y propiedades; Sweet Home 3D para simultaneidad de plano y vista; Floorplanner/RoomSketcher para maqueta sin techo. No adoptar interfaz BIM completa ni controles de edición no conectados a comandos.
 Refero skill conservada como metodología. Consulta MCP de este bloque devuelve NO_SUBSCRIPTION; no se afirma acceso a pantallas privadas. Navegador CUA, Node y esbuild disponibles; no instalar R3F/drei/React ni otras skills solo por nombre. Referencias de diseño awesome-design-md, ui-ux-pro-max, Impeccable, React Bits y Refero ya consultadas en REFERENCIAS_DISENO.md durante el bloque anterior del mismo día. Awwwards sin acceso legible. No copiado su código ni assets.

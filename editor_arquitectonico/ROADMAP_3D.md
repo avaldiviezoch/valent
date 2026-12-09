@@ -1,5 +1,9 @@
 # Roadmap 3D — alcance vigente 2026-12-06
 
+## Avance V4.1.3 DEV — 2026-12-09
+PR #36 continúa sin integrar a main. A: HDRI local/compilación async/GTAO/perfiles implementados, pendiente perfil prolongado y realismo final. B: catálogo inicial de 14, inspector y patrones físicos implementados. C: contrato y primer gabinete inferior de dos puertas implementado; siguientes módulos altos/cajones/esquinas/encimeras continuas pendientes. Punto de continuación: ampliar tipos explícitos desde furniture.mjs con pruebas de dimensiones y comandos existentes. GLB, HD, catálogo completo y V5 siguen pendientes. Ver evidencia y límites en Arquitectónico 09.
+
+
 La propuesta anterior de numeración queda reemplazada por el encargo V4.1 a V5.0 del propietario. V4.0 DEV está en main (PR #33), no acredita estabilidad remota completa.
 
 | Entrega | Estado real | Fuente de continuidad |

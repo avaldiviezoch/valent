@@ -1,5 +1,9 @@
 # QA V4.0 DEV — 2026-12-03
 
+## QA añadido V4.1.3 DEV — 2026-12-09
+npm ci/test/build/audit correctos, 0 vulnerabilidades. Nueva suite materials.test.mjs; navegador real con fixture ficticio, preview/cancel/confirm/undo/redo, exportación y reapertura idénticas, duplicación independiente, cambio de proyectos, gabinete dimensional, picking, vidrio/corte/ocultamiento, AO on/off y restauración WebGL. Comparación de JSON descargados preservó geometría y campos históricos. Capturas qa/v413, comparación anterior qa/realista. Perspectiva móvil corregida y revisada a 390×844; consola final sin errores/warnings. Métricas CPU, detalles, límites y comparación V4.1.2 en Arquitectónico 09; no se declaran FPS, tiempos GPU ni pruebas físicas de teléfono. Sin CI remota certificada por esta validación local.
+
+
 Pruebas sobre origen de QA local :18840 con proyectos ficticios; sin importar planos personales ni autenticar cuenta. Candidato de desarrollo, no validación de usuario ni release estable.
 
 ## Entorno y mediciones

@@ -1,5 +1,9 @@
 # Motor arquitectónico — V4.0 y V4.1 DEV
 
+## Extensión vigente V4.1.3 DEV
+materials.mjs y furniture.mjs son funciones puras de contrato/validación y representación derivada. core valida opcionales sin sustituir el modelo. materials-inspector.mjs mantiene un borrador local; app confirma con mutate existente. studio3d aplica preview efímero, carga HDRI cancelable y compila shaders; architectural-rendering posee mapas/PMREM y poda variantes. ambient-occlusion.mjs posee composer, G-buffer y GTAO, excluye transparencias y libera también materiales omitidos por dispose del addon. Sin cambios a DB/cloud/auth, sin segunda fuente persistente. Contratos y continuación de gabinete en Arquitectónico 09. Los apartados siguientes documentan también estados históricos.
+
+
 Estado histórico V4.0: candidato inicial; integrado y publicado por el propietario mediante PR #33 (1311b3e). V4.1 DEV se desarrolla desde ese main, sin nueva publicación estable. Base verificada 051cff50571e9cdaa3cd72302a20d1a022cc1514 de editor/redisenio-estudio. Restauración restore/editor-redisenio-pre3d-20261203 y bundle externo verificado. El alcance V4 autoriza ahora el modelador derivado que la fase anterior aplazaba.
 
 ## Fronteras
