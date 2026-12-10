@@ -491,6 +491,44 @@ function equipmentFaces(o){let out=[],c=Math.cos(o.a),s=Math.sin(o.a);
  }
  return out;}
 function dot(a,b){return a.reduce((s,v,i)=>s+v*b[i],0);}
+// Keep architectural creases and silhouette edges, not tessellation seams.
+function prepareArchitecturalEdges(walls){
+ const groups=new Map(),tol=1e-7;
+ const key=f=>[...f.normal,dot(f.normal,f.pts[0])].map(n=>Math.round(n*1e7)).join('|');
+ for(const f of walls){const k=key(f);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(f);}
+ const boundary=new Map();
+ for(const group of groups.values()){
+  const edges=group.flatMap(f=>f.pts.map((a,i)=>({f,a,b:f.pts[(i+1)%f.pts.length]})));
+  for(const e of edges){
+   const v=e.b.map((x,i)=>x-e.a[i]),ll=dot(v,v);if(ll<tol*tol)continue;
+   const len=Math.sqrt(ll);
+   const param=p=>{const d=p.map((x,i)=>x-e.a[i]),t=dot(d,v)/ll;return Math.hypot(...d.map((x,i)=>x-t*v[i]))<tol?t:null;};
+   const blocked=[];
+   for(const other of edges){
+    if(other.f===e.f)continue;
+    const a=param(other.a),b=param(other.b);if(a===null||b===null)continue;
+    const lo=Math.max(0,Math.min(a,b)),hi=Math.min(1,Math.max(a,b));
+    if((hi-lo)*len>tol)blocked.push([lo,hi]);
+   }
+   blocked.sort((a,b)=>a[0]-b[0]);
+   const result=boundary.get(e.f)||[];let start=0;
+   function keep(a,b){if((b-a)*len>tol)result.push([e.a.map((x,i)=>x+a*v[i]),e.a.map((x,i)=>x+b*v[i])]);}
+   for(const [a,b] of blocked){if(a>start)keep(start,a);start=Math.max(start,b);}
+   keep(start,1);boundary.set(e.f,result);
+  }
+ }
+ return walls.map(f=>({...f,architectural:true,realEdges:boundary.get(f)||[]}));
+}
+const architecturalEdgeCache=new WeakMap();
+function architecturalFacesWithEdges(walls){if(!architecturalEdgeCache.has(walls))architecturalEdgeCache.set(walls,prepareArchitecturalEdges(walls));return architecturalEdgeCache.get(walls);}
+function drawArchitecturalEdges(f,B){
+ if(!f.realEdges?.length)return;
+ // BSP may split a face for depth ordering. Clip true edges to the visible fragment,
+ // so newly created split edges are never rendered and hidden edges remain occluded.
+ ctx.save();path(f.pts,B);ctx.clip();
+ for(const [a,b] of f.realEdges)line(a,b,B,'#b8b8ae',1.25);
+ ctx.restore();
+}
 function withPts(f,pts){return {...f,pts,center:pts.reduce((a,p)=>a.map((v,i)=>v+p[i]/pts.length),[0,0,0])};}
 // Split equipment polygons by wall planes before painter ordering; walls occlude the stove from exterior views.
 function orderScene(list,camera,B){let wall=list.find(f=>!f.object);if(!wall)return list.sort((a,b)=>raw(a.center,B)[2]-raw(b.center,B)[2]);let n=wall.normal,d=dot(n,wall.pts[0]),plus=[],minus=[],same=[];for(let f of list){let ds=f.pts.map(p=>dot(n,p)-d),p=ds.some(v=>v>eps),m=ds.some(v=>v<-eps);if(!p&&!m){same.push(f);continue;}if(!m){plus.push(f);continue;}if(!p){minus.push(f);continue;}let a=[],b=[];for(let i=0;i<f.pts.length;i++){let j=(i+1)%f.pts.length,u=f.pts[i],v=f.pts[j],du=ds[i],dv=ds[j];if(du>=-eps)a.push(u);if(du<=eps)b.push(u);if((du>eps&&dv<-eps)||(du<-eps&&dv>eps)){let t=du/(du-dv),w=u.map((x,k)=>x+(v[k]-x)*t);a.push(w);b.push(w);}}if(a.length>=3)plus.push(withPts(f,a));if(b.length>=3)minus.push(withPts(f,b));}let front=dot(n,camera)>=0?plus:minus,back=front===plus?minus:plus;return [...orderScene(back,camera,B),...same,...orderScene(front,camera,B)];}
@@ -557,7 +595,7 @@ function draw(){if(!W||!HH)return;dimensionRects=[];syncDimensionUI();frameLight
  if(livingShown())drawSharedFloor(livingFloorPolygon(!kitchenShown()),B,false);
  if(kitchenShown()){drawSharedFloor(FLOOR,B,!livingShown());
  for(let o of Object.values(objects)){let fp=footprint(o).map(p=>V(p,isSink(o)?o.z+.009:.002));if(!isUpper(o)&&!isSink(o)&&zbase(o)<.01)poly(fp,B,'rgba(0,0,0,.17)');if(o.id===activeId&&mode==='move'){let col=blocked?'#d7763c':'#39a9a1';ctx.save();ctx.setLineDash([5,3]);for(let i=0;i<fp.length;i++)line(fp[i],fp[(i+1)%fp.length],B,col,2);ctx.restore();}}
- }if(livingShown())drawLivingOpening(B);if(bedroomShown())drawLivingOpening(B,BEDROOM_TRAMO,livingShown());let camera=[B.sa*B.ce,B.ca*B.ce,B.se];let visible=[...((kitchenShown()&&!livingShown()&&!bedroomShown())?faces:combinedArchitectureMesh(state.el>=83,kitchenShown(),livingShown(),bedroomShown())),...Object.values(objects).filter(ownerVisible).flatMap(o=>[...equipmentFaces(o),...ledFaces(o)]),...contextObjectFaces(),...(livingShown()&&state.el<83?livingDoorFaces():[]),...(bedroomShown()&&state.el<83?livingDoorFaces(BEDROOM_TRAMO,livingShown()):[])].filter(f=>f.emissive||dot(f.normal,camera)>1e-7);rendered=[];for(let f of orderScene(visible,camera,B)){let shade=f.door?f.color:f.object?f.color:f.normal[2]?'#fdfcf8':f.normal[0]>.5?'#e0ded7':f.normal[0]<-.5?'#d7d5cd':f.color;if(f.context){ctx.save();ctx.globalAlpha=f.contextOpacity;poly(f.pts,B,shade,f.stroke||'#876747');drawFaceTexture(f,B);ctx.restore();continue;}poly(f.pts,B,shade,f.door||f.object?f.stroke:'#b8b8ae');drawFaceTexture(f,B);if(!f.emissive&&!f.glass)lightSurface(f.pts,f.normal,B,f.object);rendered.push({object:f.object,screen:f.pts.map(p=>project(p,B).slice(0,2))});}
+ }if(livingShown())drawLivingOpening(B);if(bedroomShown())drawLivingOpening(B,BEDROOM_TRAMO,livingShown());let camera=[B.sa*B.ce,B.ca*B.ce,B.se];let visible=[...architecturalFacesWithEdges((kitchenShown()&&!livingShown()&&!bedroomShown())?faces:combinedArchitectureMesh(state.el>=83,kitchenShown(),livingShown(),bedroomShown())),...Object.values(objects).filter(ownerVisible).flatMap(o=>[...equipmentFaces(o),...ledFaces(o)]),...contextObjectFaces(),...(livingShown()&&state.el<83?livingDoorFaces():[]),...(bedroomShown()&&state.el<83?livingDoorFaces(BEDROOM_TRAMO,livingShown()):[])].filter(f=>f.emissive||dot(f.normal,camera)>1e-7);rendered=[];for(let f of orderScene(visible,camera,B)){let shade=f.door?f.color:f.object?f.color:f.normal[2]?'#fdfcf8':f.normal[0]>.5?'#e0ded7':f.normal[0]<-.5?'#d7d5cd':f.color;if(f.context){ctx.save();ctx.globalAlpha=f.contextOpacity;poly(f.pts,B,shade,f.stroke||'#876747');drawFaceTexture(f,B);ctx.restore();continue;}poly(f.pts,B,shade,f.architectural?null:(f.door||f.object?f.stroke:'#b8b8ae'));drawFaceTexture(f,B);if(!f.emissive&&!f.glass)lightSurface(f.pts,f.normal,B,f.object);if(f.architectural)drawArchitecturalEdges(f,B);rendered.push({object:f.object,screen:f.pts.map(p=>project(p,B).slice(0,2))});}
  if(kitchenShown()&&active()&&mode==='move'&&!state.dims){let o=active(),pt=project([o.x,o.y,zbase(o)+spec(o).h+.06],B);ctx.font='600 11px system-ui';let label=blocked?'LÍMITE':spec(o).label;let ww=ctx.measureText(label).width+14;ctx.fillStyle=blocked?'#a94f29':'#315d58';ctx.fillRect(pt[0]-ww/2,pt[1]-10,ww,20);ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,pt[0],pt[1]);}
  if(state.dims&&livingShown())drawLivingDimensions(B);
  if(state.dims&&bedroomShown())drawBedroomDimensions(B);
