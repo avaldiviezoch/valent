@@ -50,7 +50,7 @@ const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id), rad=Math.PI/180;
 // Coordinates are the original interior face of the wall, x=width, y=depth from back, z=height.
 // Sala/comedor — tramo inicial en el mismo sistema de coordenadas de cocina.
-const SALA_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[0,2.28],"b":[-2,2.28]},{"type":"door","a":[-2,2.28],"b":[-2.9,2.28]},{"type":"wall","a":[-2.9,2.28],"b":[-3.5,2.28]},{"type":"door","a":[-3.5,2.28],"b":[-3.5,3.28]},{"type":"wall","a":[-3.5,3.28],"b":[-0.9,3.28]},{"type":"wall","a":[-0.9,3.28],"b":[-0.9,3.78]},{"type":"wall","a":[-0.9,3.78],"b":[-3.25,3.78]},{"type":"wall","a":[-3.25,3.78],"b":[-3.25,5.58]}]};
+const SALA_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[0,2.28],"b":[-2,2.28]},{"type":"door","a":[-2,2.28],"b":[-2.9,2.28]},{"type":"wall","a":[-2.9,2.28],"b":[-3.5,2.28]},{"type":"door","a":[-3.5,2.28],"b":[-3.5,3.28]},{"type":"wall","a":[-3.5,3.28],"b":[-0.9,3.28]},{"type":"wall","a":[-0.9,3.28],"b":[-0.9,3.78]},{"type":"wall","a":[-0.9,3.78],"b":[1.45,3.78]},{"type":"wall","a":[1.45,3.78],"b":[1.45,5.58]}]};
 function kitchenShown(){return document.body.dataset.kitchenVisible!=='false';}
 function livingShown(){return document.body.dataset.livingVisible==='true';}
 const H=2.4,T=.12, P=[[0,2.4],[0,0],[2.1,0],[2.1,.25],[2.45,.25],[2.45,0],[5.58,0],[5.58,2.28],[4.72,2.28]];
