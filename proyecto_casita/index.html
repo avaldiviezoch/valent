@@ -51,8 +51,8 @@ const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id), rad=Math.PI/180;
 // Coordinates are the original interior face of the wall, x=width, y=depth from back, z=height.
 // Sala/comedor — tramo inicial en el mismo sistema de coordenadas de cocina.
-const SALA_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[0,2.28],"b":[-2,2.28],"normal":[0,-1]},{"type":"door","a":[-2,2.28],"b":[-2.9,2.28],"normal":[0,-1]},{"type":"wall","a":[-2.9,2.28],"b":[-3.5,2.28],"normal":[0,-1]},{"type":"door","a":[-3.5,2.28],"b":[-3.5,3.28],"normal":[1,0],"sharedId":"principal-entry"},{"type":"wall","a":[-3.5,3.28],"b":[-0.9,3.28],"sharedId":"principal-bath-corridor-wall"},{"type":"wall","a":[-0.9,3.28],"b":[-0.9,3.78],"sharedId":"principal-bath-corner-wall"},{"type":"wall","a":[-0.9,3.78],"b":[1.45,3.78]},{"type":"wall","a":[1.45,3.78],"b":[1.45,5.58]},{"type":"wall","a":[1.45,5.58],"b":[2.05,5.58]},{"type":"column","a":[2.05,5.58],"b":[2.4,5.58],"depth":0.25,"profile":"u"},{"type":"wall","a":[2.4,5.58],"b":[5.9,5.58]},{"type":"column","a":[5.9,5.58],"b":[6.3,5.58],"depth":0.2,"profile":"u"},{"type":"wall","a":[6.3,5.58],"b":[9,5.58]},{"type":"wall","a":[9,5.58],"b":[9,3.27],"normal":[1,0]},{"type":"door","a":[9,3.27],"b":[9,2.37],"normal":[1,0],"hinge":"a","swing":[1,0]},{"type":"wall","a":[9,2.37],"b":[9,2.28],"normal":[1,0]},{"type":"wall","a":[9,2.28],"b":[8.55,2.28],"normal":[0,1]},{"type":"door","a":[8.55,2.28],"b":[7.55,2.28],"normal":[0,1],"hinge":"a","swing":[0,-1]},{"type":"wall","a":[7.55,2.28],"b":[7.35,2.28],"normal":[0,1]},{"type":"door","a":[7.35,2.28],"b":[6.45,2.28],"normal":[0,1],"hinge":"b","swing":[0,-1]},{"type":"wall","a":[6.45,2.28],"b":[5.58,2.28],"normal":[0,1],"joinsKitchen":true}]};
-const BEDROOM_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[-3.5,5.48],"b":[-5.1,5.48],"normal":[0,1]},{"type":"wall","a":[-5.1,5.48],"b":[-5.1,5.33],"normal":[-1,0]},{"type":"wall","a":[-5.1,5.33],"b":[-5.45,5.33],"normal":[0,1]},{"type":"wall","a":[-5.45,5.33],"b":[-5.45,5.48],"normal":[1,0]},{"type":"wall","a":[-5.45,5.48],"b":[-7.55,5.48],"normal":[0,1]},{"type":"wall","a":[-7.55,5.48],"b":[-7.55,5.33],"normal":[-1,0]},{"type":"wall","a":[-7.55,5.33],"b":[-7.75,5.33],"normal":[0,1]},{"type":"wall","a":[-7.75,5.33],"b":[-7.75,2.23],"normal":[-1,0]},{"type":"wall","a":[-7.75,2.23],"b":[-7.55,2.23],"normal":[0,-1]},{"type":"wall","a":[-7.55,2.23],"b":[-7.55,2.08],"normal":[-1,0]},{"type":"wall","a":[-7.55,2.08],"b":[-5.35,2.08],"normal":[0,-1]},{"type":"wall","a":[-5.35,2.08],"b":[-5.35,2.28],"normal":[1,0]},{"type":"wall","a":[-5.35,2.28],"b":[-3.5,2.28],"normal":[0,-1]},{"type":"door","a":[-3.5,2.28],"b":[-3.5,3.28],"normal":[1,0],"shared":true,"hinge":"b","swing":[-1,0],"sharedId":"principal-entry"},{"type":"wall","a":[-3.5,3.28],"b":[-3.5,3.4],"normal":[1,0],"sharedId":"principal-door-jamb"},{"type":"door","a":[-3.5,3.4],"b":[-3.5,4.3],"normal":[1,0],"hinge":"b","swing":[-1,0],"sharedId":"principal-bath-entry"},{"type":"wall","a":[-3.5,4.3],"b":[-3.5,5.48],"normal":[1,0],"sharedId":"principal-bath-bedroom-wall"}]};
+const SALA_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[0,2.28],"b":[-2,2.28],"normal":[0,-1]},{"type":"door","a":[-2,2.28],"b":[-2.9,2.28],"normal":[0,-1]},{"type":"wall","a":[-2.9,2.28],"b":[-3.5,2.28],"normal":[0,-1]},{"type":"door","a":[-3.5,2.28],"b":[-3.5,3.28],"normal":[1,0],"sharedId":"principal-entry"},{"type":"wall","a":[-3.5,3.28],"b":[-0.9,3.28],"sharedId":"principal-bath-corridor-wall"},{"type":"wall","a":[-0.9,3.28],"b":[-0.9,3.78],"sharedId":"principal-bath-corner-wall"},{"type":"wall","a":[-0.9,3.78],"b":[1.45,3.78],"window":{"id":"tragaluz-sala-a","sill":1,"head":2.2,"panes":3,"tint":"dark","transom":1.95,"joinEnd":[1.39,3.84]}},{"type":"wall","a":[1.45,3.78],"b":[1.45,5.58],"window":{"id":"tragaluz-sala-b","sill":1,"head":2.2,"panes":2,"tint":"dark","transom":1.95,"joinStart":[1.39,3.84]}},{"type":"wall","a":[1.45,5.58],"b":[2.05,5.58]},{"type":"column","a":[2.05,5.58],"b":[2.4,5.58],"depth":0.25,"profile":"u"},{"type":"wall","a":[2.4,5.58],"b":[5.9,5.58]},{"type":"column","a":[5.9,5.58],"b":[6.3,5.58],"depth":0.2,"profile":"u"},{"type":"wall","a":[6.3,5.58],"b":[9,5.58]},{"type":"wall","a":[9,5.58],"b":[9,3.27],"normal":[1,0]},{"type":"door","a":[9,3.27],"b":[9,2.37],"normal":[1,0],"hinge":"a","swing":[1,0]},{"type":"wall","a":[9,2.37],"b":[9,2.28],"normal":[1,0]},{"type":"wall","a":[9,2.28],"b":[8.55,2.28],"normal":[0,1]},{"type":"door","a":[8.55,2.28],"b":[7.55,2.28],"normal":[0,1],"hinge":"a","swing":[0,-1]},{"type":"wall","a":[7.55,2.28],"b":[7.35,2.28],"normal":[0,1]},{"type":"door","a":[7.35,2.28],"b":[6.45,2.28],"normal":[0,1],"hinge":"b","swing":[0,-1]},{"type":"wall","a":[6.45,2.28],"b":[5.58,2.28],"normal":[0,1],"joinsKitchen":true}]};
+const BEDROOM_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[-3.5,5.48],"b":[-5.1,5.48],"normal":[0,1]},{"type":"wall","a":[-5.1,5.48],"b":[-5.1,5.33],"normal":[-1,0]},{"type":"wall","a":[-5.1,5.33],"b":[-5.45,5.33],"normal":[0,1]},{"type":"wall","a":[-5.45,5.33],"b":[-5.45,5.48],"normal":[1,0]},{"type":"wall","a":[-5.45,5.48],"b":[-7.55,5.48],"normal":[0,1]},{"type":"wall","a":[-7.55,5.48],"b":[-7.55,5.33],"normal":[-1,0]},{"type":"wall","a":[-7.55,5.33],"b":[-7.75,5.33],"normal":[0,1]},{"type":"wall","a":[-7.75,5.33],"b":[-7.75,2.23],"normal":[-1,0]},{"type":"wall","a":[-7.75,2.23],"b":[-7.55,2.23],"normal":[0,-1]},{"type":"wall","a":[-7.55,2.23],"b":[-7.55,2.08],"normal":[-1,0]},{"type":"wall","a":[-7.55,2.08],"b":[-5.35,2.08],"normal":[0,-1],"window":{"id":"tragaluz-dormitorio","sill":0.9,"head":2.2,"panes":4,"tint":"light"}},{"type":"wall","a":[-5.35,2.08],"b":[-5.35,2.28],"normal":[1,0]},{"type":"wall","a":[-5.35,2.28],"b":[-3.5,2.28],"normal":[0,-1]},{"type":"door","a":[-3.5,2.28],"b":[-3.5,3.28],"normal":[1,0],"shared":true,"hinge":"b","swing":[-1,0],"sharedId":"principal-entry"},{"type":"wall","a":[-3.5,3.28],"b":[-3.5,3.4],"normal":[1,0],"sharedId":"principal-door-jamb"},{"type":"door","a":[-3.5,3.4],"b":[-3.5,4.3],"normal":[1,0],"hinge":"b","swing":[-1,0],"sharedId":"principal-bath-entry"},{"type":"wall","a":[-3.5,4.3],"b":[-3.5,5.48],"normal":[1,0],"sharedId":"principal-bath-bedroom-wall"}]};
 const BEDROOM_FLOOR=[[-3.5,5.48],[-5.1,5.48],[-5.1,5.33],[-5.45,5.33],[-5.45,5.48],[-7.55,5.48],[-7.55,5.33],[-7.75,5.33],[-7.75,2.23],[-7.55,2.23],[-7.55,2.08],[-5.35,2.08],[-5.35,2.28],[-3.5,2.28],[-3.5,3.28],[-3.5,4.18]];
 const BATH_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[-3.5,3.28],"b":[-3.5,3.4],"normal":[1,0],"sharedId":"principal-door-jamb"},{"type":"door","a":[-3.5,3.4],"b":[-3.5,4.3],"normal":[1,0],"hinge":"b","swing":[-1,0],"sharedId":"principal-bath-entry","shared":true},{"type":"wall","a":[-3.5,4.3],"b":[-3.5,5.48],"normal":[1,0],"sharedId":"principal-bath-bedroom-wall"},{"type":"wall","a":[-3.5,5.48],"b":[-0.9,5.48],"normal":[0,1]},{"type":"wall","a":[-0.9,5.48],"b":[-0.9,3.78],"normal":[-1,0]},{"type":"wall","a":[-0.9,3.78],"b":[-0.9,3.28],"sharedId":"principal-bath-corner-wall"},{"type":"wall","a":[-0.9,3.28],"b":[-3.5,3.28],"sharedId":"principal-bath-corridor-wall"}]};
 const BATH_FLOOR=[[-3.5,3.28],[-3.5,5.48],[-0.9,5.48],[-0.9,3.28]];
@@ -125,7 +125,7 @@ function livingWallMesh(topView,kitchenVisible,model=SALA_TRAMO,omitShared=false
  const round=n=>Math.round(n*1e8)/1e8;
  const same=(a,b)=>Math.abs(a[0]-b[0])<1e-8&&Math.abs(a[1]-b[1])<1e-8;
  const edges=[];
- function edge(a,b,n,door=false,joinsKitchen=false){edges.push({a,b,n,door,joinsKitchen});}
+ function edge(a,b,n,door=false,joinsKitchen=false,window=null){edges.push({a,b,n,door,joinsKitchen,window});}
  for(const s of model.segments){
   if(omitShared&&s.shared)continue;
   if(s.type==='column'){
@@ -133,12 +133,12 @@ function livingWallMesh(topView,kitchenVisible,model=SALA_TRAMO,omitShared=false
    edge(a,u,[1,0]);edge(u,v,[0,1]);edge(v,b,[-1,0]);
   }else{
    const horizontal=Math.abs(s.a[1]-s.b[1])<1e-8;
-   edge(s.a,s.b,s.normal||(horizontal?[0,1]:[-1,0]),s.type==='door',!!s.joinsKitchen);
+   edge(s.a,s.b,s.normal||(horizontal?[0,1]:[-1,0]),s.type==='door',!!s.joinsKitchen,s.window||null);
   }
  }
  function rect(x1,y1,x2,y2){return [round(Math.min(x1,x2)),round(Math.min(y1,y2)),round(Math.max(x1,x2)),round(Math.max(y1,y2))];}
- function footprints(includeDoors){
-  const rs=[],enabled=e=>includeDoors||!e.door;
+ function footprints(z,plan=false){
+  const rs=[],enabled=e=>(!e.door||(!plan&&z>=dh))&&(!e.window||plan||z<e.window.sill||z>=e.window.head);
   for(let i=0;i<edges.length;i++){
    const e=edges[i];if(!enabled(e))continue;
    let a=e.a,b=e.b;
@@ -155,8 +155,8 @@ function livingWallMesh(topView,kitchenVisible,model=SALA_TRAMO,omitShared=false
   }
   return rs.filter(r=>r[2]-r[0]>1e-8&&r[3]-r[1]>1e-8);
  }
- const layers=topView?[footprints(false)]:[footprints(false),footprints(true)];
- const zs=topView?[0,ht]:[0,dh,ht],all=layers.flat();
+ const zs=topView?[0,ht]:[...new Set([0,dh,ht,...edges.filter(e=>e.window).flatMap(e=>[e.window.sill,e.window.head])])].sort((a,b)=>a-b);
+ const layers=zs.slice(1).map((z,i)=>footprints((zs[i]+z)/2,topView)),all=layers.flat();
  const axis=values=>[...new Set(values)].sort((a,b)=>a-b);
  const xs=axis(all.flatMap(r=>[r[0],r[2]])),ys=axis(all.flatMap(r=>[r[1],r[3]]));
  const nx=xs.length-1,ny=ys.length-1,nz=layers.length;
@@ -238,6 +238,54 @@ function drawBathDimensions(B){
  dim([-3.5,3.28,H],[-3.5,3.40,H],'0.12 m',B,[-.32,0,0]);
  dim([-3.5,3.40,H],[-3.5,4.30,H],'Puerta 0.90 m',B,[-.32,0,0]);
  dim([-3.5,4.30,H],[-3.5,5.48,H],'1.18 m',B,[-.32,0,0]);
+ }
+}
+// Glazing lives in a real wall opening, with independent glass and aluminum frames.
+function glazingLayout(model){
+ return model.segments.filter(s=>s.window).map(s=>{
+  const w=s.window,dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],horizontal=Math.abs(dy)<1e-8,n=s.normal||(horizontal?[0,1]:[-1,0]),t=model.thickness;
+  const a=w.joinStart||s.a.map((v,i)=>v+n[i]*t/2),b=w.joinEnd||s.b.map((v,i)=>v+n[i]*t/2);
+  const length=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/length,(b[1]-a[1])/length];
+  return {a,b,length,u,n,w};
+ });
+}
+function glazingFaces(model){
+ const out=[];
+ for(const g of glazingLayout(model)){
+  const {a,length,u,n,w}=g,frame=.028,depth=.045;
+  const pos=(x,v,z)=>[a[0]+u[0]*x+n[0]*v,a[1]+u[1]*x+n[1]*v,z];
+  function face(pts,normal,color,glass=false){out.push({pts,normal,color,stroke:glass?'rgba(28,31,34,.35)':null,center:pts.reduce((c,p)=>c.map((v,i)=>v+p[i]/pts.length),[0,0,0]),glazing:true,glass});}
+  function bar(x0,x1,z0,z1){
+   const q=(x,v,z)=>pos(x,v,z),l=-depth/2,r=depth/2,col='#292b2d';
+   face([q(x0,l,z0),q(x1,l,z0),q(x1,l,z1),q(x0,l,z1)],[-n[0],-n[1],0],col);
+   face([q(x0,r,z0),q(x1,r,z0),q(x1,r,z1),q(x0,r,z1)],[n[0],n[1],0],col);
+   face([q(x0,l,z0),q(x0,r,z0),q(x0,r,z1),q(x0,l,z1)],[-u[0],-u[1],0],col);
+   face([q(x1,l,z0),q(x1,r,z0),q(x1,r,z1),q(x1,l,z1)],[u[0],u[1],0],col);
+   face([q(x0,l,z1),q(x1,l,z1),q(x1,r,z1),q(x0,r,z1)],[0,0,1],col);
+   face([q(x0,l,z0),q(x1,l,z0),q(x1,r,z0),q(x0,r,z0)],[0,0,-1],col);
+  }
+  bar(0,length,w.sill,w.sill+frame);bar(0,length,w.head-frame,w.head);
+  for(let i=0;i<=w.panes;i++){const x=length*i/w.panes;bar(Math.max(0,x-frame/2),Math.min(length,x+frame/2),w.sill+frame,w.head-frame);}
+  if(w.transom)bar(0,length,w.transom-frame/2,w.transom+frame/2);
+  const bands=w.transom?[[w.sill+frame,w.transom-frame/2],[w.transom+frame/2,w.head-frame]]:[[w.sill+frame,w.head-frame]];
+  for(let i=0;i<w.panes;i++){
+   const x0=i*length/w.panes+frame/2,x1=(i+1)*length/w.panes-frame/2;
+   for(const [z0,z1] of bands){
+    const pts=[pos(x0,0,z0),pos(x1,0,z0),pos(x1,0,z1),pos(x0,0,z1)];
+    const color=w.tint==='dark'?'rgba(34,38,40,.72)':'rgba(112,125,133,.36)';
+    for(const sign of [-1,1])face(pts,[n[0]*sign,n[1]*sign,0],color,true);
+   }
+  }
+ }
+ return out;
+}
+const glazingCache=new WeakMap();
+function cachedGlazing(model){if(!glazingCache.has(model))glazingCache.set(model,glazingFaces(model));return glazingCache.get(model);}
+function drawGlazingPlan(model,B){
+ for(const {a,b,u,n,w,length} of glazingLayout(model)){
+  const z=H+.003,offset=.023,q=(p,k)=>[p[0]+n[0]*k,p[1]+n[1]*k,z];
+  poly([q(a,-offset),q(b,-offset),q(b,offset),q(a,offset)],B,w.tint==='dark'?'#4b5051':'#a0b0b6','#303538');
+  for(let i=0;i<=w.panes;i++){const p=[a[0]+u[0]*length*i/w.panes,a[1]+u[1]*length*i/w.panes];line(q(p,-.035),q(p,.035),B,'#292b2d',1.4);}
  }
 }
 function bedroomBounds(){const xs=BEDROOM_FLOOR.map(p=>p[0]),ys=BEDROOM_FLOOR.map(p=>p[1]),x1=Math.min(...xs)-.65,x2=Math.max(...xs)+.65,y1=Math.min(...ys)-.65,y2=Math.max(...ys)+.65;return [[x1,y1],[x1,y2],[x2,y1],[x2,y2]].flatMap(p=>[V(p,0),V(p,H)]);}
@@ -633,7 +681,8 @@ function draw(){if(!W||!HH)return;dimensionRects=[];syncDimensionUI();frameLight
  if(livingShown())drawSharedFloor(livingFloorPolygon(!kitchenShown()),B,false);
  if(kitchenShown()){drawSharedFloor(FLOOR,B,!livingShown());
  for(let o of Object.values(objects)){let fp=footprint(o).map(p=>V(p,isSink(o)?o.z+.009:.002));if(!isUpper(o)&&!isSink(o)&&zbase(o)<.01)poly(fp,B,'rgba(0,0,0,.17)');if(o.id===activeId&&mode==='move'){let col=blocked?'#d7763c':'#39a9a1';ctx.save();ctx.setLineDash([5,3]);for(let i=0;i<fp.length;i++)line(fp[i],fp[(i+1)%fp.length],B,col,2);ctx.restore();}}
- }if(livingShown())drawLivingOpening(B);if(bedroomShown())drawLivingOpening(B,BEDROOM_TRAMO,livingShown());if(bathShown())drawLivingOpening(B,BATH_TRAMO,bedroomShown());let camera=[B.sa*B.ce,B.ca*B.ce,B.se];let visible=[...architecturalFacesWithEdges((kitchenShown()&&!livingShown()&&!bedroomShown()&&!bathShown())?faces:combinedArchitectureMesh(state.el>=83,kitchenShown(),livingShown(),bedroomShown(),bathShown())),...Object.values(objects).filter(ownerVisible).flatMap(o=>[...equipmentFaces(o),...ledFaces(o)]),...contextObjectFaces(),...(livingShown()&&state.el<83?livingDoorFaces():[]),...(bedroomShown()&&state.el<83?livingDoorFaces(BEDROOM_TRAMO,livingShown()):[]),...(bathShown()&&state.el<83?livingDoorFaces(BATH_TRAMO,bedroomShown()):[])].filter(f=>f.emissive||dot(f.normal,camera)>1e-7);rendered=[];for(let f of orderScene(visible,camera,B)){let shade=f.door?f.color:f.object?f.color:f.normal[2]?'#fdfcf8':f.normal[0]>.5?'#e0ded7':f.normal[0]<-.5?'#d7d5cd':f.color;if(f.context){ctx.save();ctx.globalAlpha=f.contextOpacity;poly(f.pts,B,shade,f.stroke||'#876747');drawFaceTexture(f,B);ctx.restore();continue;}poly(f.pts,B,shade,f.architectural?null:(f.door||f.object?f.stroke:'#b8b8ae'));drawFaceTexture(f,B);if(!f.emissive&&!f.glass)lightSurface(f.pts,f.normal,B,f.object);if(f.architectural)drawArchitecturalEdges(f,B);rendered.push({object:f.object,screen:f.pts.map(p=>project(p,B).slice(0,2))});}
+ }if(livingShown())drawLivingOpening(B);if(bedroomShown())drawLivingOpening(B,BEDROOM_TRAMO,livingShown());if(bathShown())drawLivingOpening(B,BATH_TRAMO,bedroomShown());let camera=[B.sa*B.ce,B.ca*B.ce,B.se];let visible=[...architecturalFacesWithEdges((kitchenShown()&&!livingShown()&&!bedroomShown()&&!bathShown())?faces:combinedArchitectureMesh(state.el>=83,kitchenShown(),livingShown(),bedroomShown(),bathShown())),...Object.values(objects).filter(ownerVisible).flatMap(o=>[...equipmentFaces(o),...ledFaces(o)]),...contextObjectFaces(),...(livingShown()&&state.el<83?livingDoorFaces():[]),...(bedroomShown()&&state.el<83?livingDoorFaces(BEDROOM_TRAMO,livingShown()):[]),...(bathShown()&&state.el<83?livingDoorFaces(BATH_TRAMO,bedroomShown()):[]),...(livingShown()&&state.el<83?cachedGlazing(SALA_TRAMO):[]),...(bedroomShown()&&state.el<83?cachedGlazing(BEDROOM_TRAMO):[])].filter(f=>f.emissive||dot(f.normal,camera)>1e-7);rendered=[];for(let f of orderScene(visible,camera,B)){let shade=f.glazing||f.door?f.color:f.object?f.color:f.normal[2]?'#fdfcf8':f.normal[0]>.5?'#e0ded7':f.normal[0]<-.5?'#d7d5cd':f.color;if(f.context){ctx.save();ctx.globalAlpha=f.contextOpacity;poly(f.pts,B,shade,f.stroke||'#876747');drawFaceTexture(f,B);ctx.restore();continue;}poly(f.pts,B,shade,f.architectural?null:(f.glazing||f.door||f.object?f.stroke:'#b8b8ae'));drawFaceTexture(f,B);if(!f.emissive&&!f.glass)lightSurface(f.pts,f.normal,B,f.object);if(f.architectural)drawArchitecturalEdges(f,B);rendered.push({object:f.object,screen:f.pts.map(p=>project(p,B).slice(0,2))});}
+ if(state.el>=83){if(livingShown())drawGlazingPlan(SALA_TRAMO,B);if(bedroomShown())drawGlazingPlan(BEDROOM_TRAMO,B);}
  if(kitchenShown()&&active()&&mode==='move'&&!state.dims){let o=active(),pt=project([o.x,o.y,zbase(o)+spec(o).h+.06],B);ctx.font='600 11px system-ui';let label=blocked?'LÍMITE':spec(o).label;let ww=ctx.measureText(label).width+14;ctx.fillStyle=blocked?'#a94f29':'#315d58';ctx.fillRect(pt[0]-ww/2,pt[1]-10,ww,20);ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,pt[0],pt[1]);}
  if(state.dims&&livingShown())drawLivingDimensions(B);
  if(state.dims&&bedroomShown())drawBedroomDimensions(B);
