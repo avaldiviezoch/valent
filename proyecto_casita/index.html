@@ -50,7 +50,7 @@ const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id), rad=Math.PI/180;
 // Coordinates are the original interior face of the wall, x=width, y=depth from back, z=height.
 // Sala/comedor — tramo inicial en el mismo sistema de coordenadas de cocina.
-const SALA_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[0,2.28],"b":[-2,2.28]},{"type":"door","a":[-2,2.28],"b":[-2.9,2.28]},{"type":"wall","a":[-2.9,2.28],"b":[-3.5,2.28]},{"type":"door","a":[-3.5,2.28],"b":[-3.5,3.28]},{"type":"wall","a":[-3.5,3.28],"b":[-0.9,3.28]},{"type":"wall","a":[-0.9,3.28],"b":[-0.9,3.78]},{"type":"wall","a":[-0.9,3.78],"b":[1.45,3.78]},{"type":"wall","a":[1.45,3.78],"b":[1.45,5.58]},{"type":"wall","a":[1.45,5.58],"b":[2.05,5.58]},{"type":"column","a":[2.05,5.58],"b":[2.4,5.58],"depth":0.25}]};
+const SALA_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[0,2.28],"b":[-2,2.28]},{"type":"door","a":[-2,2.28],"b":[-2.9,2.28]},{"type":"wall","a":[-2.9,2.28],"b":[-3.5,2.28]},{"type":"door","a":[-3.5,2.28],"b":[-3.5,3.28]},{"type":"wall","a":[-3.5,3.28],"b":[-0.9,3.28]},{"type":"wall","a":[-0.9,3.28],"b":[-0.9,3.78]},{"type":"wall","a":[-0.9,3.78],"b":[1.45,3.78]},{"type":"wall","a":[1.45,3.78],"b":[1.45,5.58]},{"type":"wall","a":[1.45,5.58],"b":[2.05,5.58]},{"type":"column","a":[2.05,5.58],"b":[2.4,5.58],"depth":0.25,"profile":"u"}]};
 function kitchenShown(){return document.body.dataset.kitchenVisible!=='false';}
 function livingShown(){return document.body.dataset.livingVisible==='true';}
 const H=2.4,T=.12, P=[[0,2.4],[0,0],[2.1,0],[2.1,.25],[2.45,.25],[2.45,0],[5.58,0],[5.58,2.28],[4.72,2.28]];
@@ -101,7 +101,31 @@ function livingFaces(topView){
   push([[x2,y1,z1],[x2,y2,z1],[x2,y2,z2],[x2,y1,z2]],[1,0,0],'#e0ddd6');
   push([[x1,y1,z2],[x2,y1,z2],[x2,y2,z2],[x1,y2,z2]],[0,0,1],'#fdfcf8');
  }
- for(const s of SALA_TRAMO.segments){
+ // Same mitered wall-profile construction as the kitchen, reflected toward it.
+ function profileWall(path){
+  const ns=path.slice(1).map((b,i)=>{const a=path[i],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);return [-dy/l,dx/l];});
+  const outer=path.map((p,i)=>{const a=ns[Math.max(0,i-1)],b=ns[Math.min(i,ns.length-1)],d=1+a[0]*b[0]+a[1]*b[1];return [p[0]+t*(a[0]+b[0])/d,p[1]+t*(a[1]+b[1])/d];});
+  const ht=SALA_TRAMO.height;
+  for(let i=0;i<path.length-1;i++){const a=path[i],b=path[i+1],c=outer[i+1],d=outer[i],n=ns[i];
+   push([V(a,0),V(b,0),V(b,ht),V(a,ht)],[-n[0],-n[1],0],'#eae6de');
+   push([V(d,0),V(c,0),V(c,ht),V(d,ht)],[n[0],n[1],0],'#d6d4ce');
+   push([V(a,ht),V(b,ht),V(c,ht),V(d,ht)],[0,0,1],'#fdfcf8');
+  }
+  const a=path[0],b=path.at(-1),d=outer[0],c=outer.at(-1),u=path[1],v=path.at(-2);
+  const len1=Math.hypot(u[0]-a[0],u[1]-a[1]),len2=Math.hypot(b[0]-v[0],b[1]-v[1]);
+  push([V(a,0),V(d,0),V(d,ht),V(a,ht)],[(a[0]-u[0])/len1,(a[1]-u[1])/len1,0],'#e0ddd6');
+  push([V(b,0),V(c,0),V(c,ht),V(b,ht)],[(b[0]-v[0])/len2,(b[1]-v[1])/len2,0],'#e0ddd6');
+ }
+ const seg=SALA_TRAMO.segments,consumed=new Set();
+ for(let i=0;i<seg.length;i++){
+  const s=seg[i];if(s.type!=='column'||s.profile!=='u')continue;
+  const a=s.a,b=s.b,depth=s.depth,path=[a,[a[0],a[1]-depth],[b[0],b[1]-depth],b];
+  const previous=seg[i-1],next=seg[i+1];
+  if(previous?.type==='wall'&&previous.b[0]===a[0]&&previous.b[1]===a[1]&&previous.a[1]===a[1]&&previous.a[0]<a[0]){path.unshift(previous.a);consumed.add(i-1);}
+  if(next?.type==='wall'&&next.a[0]===b[0]&&next.a[1]===b[1]&&next.b[1]===b[1]&&next.b[0]>b[0]){path.push(next.b);consumed.add(i+1);}
+  profileWall(path);consumed.add(i);
+ }
+ for(let i=0;i<seg.length;i++){const s=seg[i];if(consumed.has(i))continue;
   if(s.type==='door'&&topView)continue;
   let x1=Math.min(s.a[0],s.b[0]),x2=Math.max(s.a[0],s.b[0]),y1=Math.min(s.a[1],s.b[1]),y2=Math.max(s.a[1],s.b[1]);
   if(s.type==='column'){y2=y1+t;y1-=s.depth;}else if(Math.abs(y2-y1)<1e-8){y2=y1+t;if(kitchenShown()&&x2===0)x2=-T;}
