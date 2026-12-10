@@ -50,7 +50,7 @@ const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id), rad=Math.PI/180;
 // Coordinates are the original interior face of the wall, x=width, y=depth from back, z=height.
 // Sala/comedor — tramo inicial en el mismo sistema de coordenadas de cocina.
-const SALA_TRAMO={y:2.28,thickness:.12,height:2.4,doorHeight:2.1,segments:[{type:'wall',from:0,to:-2},{type:'door',from:-2,to:-2.9},{type:'wall',from:-2.9,to:-3.5}]};
+const SALA_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[0,2.28],"b":[-2,2.28]},{"type":"door","a":[-2,2.28],"b":[-2.9,2.28]},{"type":"wall","a":[-2.9,2.28],"b":[-3.5,2.28]},{"type":"door","a":[-3.5,2.28],"b":[-3.5,3.28]},{"type":"wall","a":[-3.5,3.28],"b":[-0.9,3.28]}]};
 function kitchenShown(){return document.body.dataset.kitchenVisible!=='false';}
 function livingShown(){return document.body.dataset.livingVisible==='true';}
 const H=2.4,T=.12, P=[[0,2.4],[0,0],[2.1,0],[2.1,.25],[2.45,.25],[2.45,0],[5.58,0],[5.58,2.28],[4.72,2.28]];
@@ -92,31 +92,30 @@ let W=0,HH=0,ratio=1,scale=1,midX=0,midY=0;
 const bounds=[...P,...O,...FLOOR,[-.62,2.4],[6.1,2.4],[0,-.67],[5.58,-.67],[0,3.62],[5.58,3.62]].flatMap(p=>[V(p,0),V(p,H)]);
 function basis(){let a=state.az*rad,e=state.el*rad;return {ca:Math.cos(a),sa:Math.sin(a),ce:Math.cos(e),se:Math.sin(e)}}
 function livingFaces(topView){
- const result=[],y=SALA_TRAMO.y,t=SALA_TRAMO.thickness;
+ const result=[],t=SALA_TRAMO.thickness;
  function push(pts,normal,color){result.push({pts,normal,color,center:pts.reduce((a,p)=>a.map((v,i)=>v+p[i]/pts.length),[0,0,0])});}
- function wallBox(x1,x2,z1,z2){
-  push([[x1,y,z1],[x2,y,z1],[x2,y,z2],[x1,y,z2]],[0,-1,0],'#eae6de');
-  push([[x2,y+t,z1],[x1,y+t,z1],[x1,y+t,z2],[x2,y+t,z2]],[0,1,0],'#d6d4ce');
-  push([[x1,y+t,z1],[x1,y,z1],[x1,y,z2],[x1,y+t,z2]],[-1,0,0],'#e0ddd6');
-  push([[x2,y,z1],[x2,y+t,z1],[x2,y+t,z2],[x2,y,z2]],[1,0,0],'#e0ddd6');
-  push([[x1,y,z2],[x2,y,z2],[x2,y+t,z2],[x1,y+t,z2]],[0,0,1],'#fdfcf8');
+ function wallBox(x1,x2,y1,y2,z1,z2){
+  push([[x1,y1,z1],[x2,y1,z1],[x2,y1,z2],[x1,y1,z2]],[0,-1,0],'#eae6de');
+  push([[x2,y2,z1],[x1,y2,z1],[x1,y2,z2],[x2,y2,z2]],[0,1,0],'#d6d4ce');
+  push([[x1,y2,z1],[x1,y1,z1],[x1,y1,z2],[x1,y2,z2]],[-1,0,0],'#e0ddd6');
+  push([[x2,y1,z1],[x2,y2,z1],[x2,y2,z2],[x2,y1,z2]],[1,0,0],'#e0ddd6');
+  push([[x1,y1,z2],[x2,y1,z2],[x2,y2,z2],[x1,y2,z2]],[0,0,1],'#fdfcf8');
  }
  for(const s of SALA_TRAMO.segments){
-  let a=Math.min(s.from,s.to),b=Math.max(s.from,s.to);
-  if(s.type==='wall'){if(kitchenShown()&&b===0)b=-T;wallBox(a,b,0,SALA_TRAMO.height);}
-  else if(!topView)wallBox(a,b,SALA_TRAMO.doorHeight,SALA_TRAMO.height);
+  if(s.type==='door'&&topView)continue;
+  let x1=Math.min(s.a[0],s.b[0]),x2=Math.max(s.a[0],s.b[0]),y1=Math.min(s.a[1],s.b[1]),y2=Math.max(s.a[1],s.b[1]);
+  if(Math.abs(y2-y1)<1e-8){y2=y1+t;if(kitchenShown()&&x2===0)x2=-T;}
+  else if(Math.abs(x2-x1)<1e-8)x1=x2-t;
+  wallBox(x1,x2,y1,y2,s.type==='door'?SALA_TRAMO.doorHeight:0,SALA_TRAMO.height);
  }
  return result;
 }
-function livingBounds(){return [[-3.75,1.75],[-3.75,2.95],[.25,1.75],[.25,2.95]].flatMap(p=>[V(p,0),V(p,H)]);}
-function drawLivingDimensions(B){const y=SALA_TRAMO.y,z=H;
- for(const s of SALA_TRAMO.segments){let n=Math.abs(s.to-s.from).toFixed(2)+' m';if(s.type==='door')n='Puerta '+n;dim([s.from,y,z],[s.to,y,z],n,B,[0,-.33,0]);}
- dim([0,y,z],[-3.5,y,z],'3.50 m',B,[0,-.66,0]);
+function livingBounds(){const pts=SALA_TRAMO.segments.flatMap(s=>[s.a,s.b]);const x1=Math.min(...pts.map(p=>p[0]))-.7,x2=Math.max(...pts.map(p=>p[0]))+.3,y1=Math.min(...pts.map(p=>p[1]))-.8,y2=Math.max(...pts.map(p=>p[1]))+.8;return [[x1,y1],[x1,y2],[x2,y1],[x2,y2]].flatMap(p=>[V(p,0),V(p,H)]);}
+function drawLivingDimensions(B){const z=H;
+ for(const s of SALA_TRAMO.segments){const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1];let n=Math.hypot(dx,dy).toFixed(2)+' m';if(s.type==='door')n='Puerta '+n;const off=Math.abs(dx)>1e-8?[0,dx<0?-.33:.35,0]:[-.45,0,0];dim([...s.a,z],[...s.b,z],n,B,off);}
+ const first=SALA_TRAMO.segments[0].a,end=SALA_TRAMO.segments[2].b;dim([...first,z],[...end,z],'3.50 m',B,[0,-.66,0]);
 }
-function drawLivingOpening(B){const y=SALA_TRAMO.y,t=SALA_TRAMO.thickness;
- // Mark the opening in plan without inventing door swing or leaf position.
- if(state.el>=83){ctx.save();ctx.setLineDash([4,3]);line([-2,y+t/2,.005],[-2.9,y+t/2,.005],B,'#886b45',1.5);ctx.restore();}
-}
+function drawLivingOpening(B){if(state.el<83)return;const t=SALA_TRAMO.thickness;ctx.save();ctx.setLineDash([4,3]);for(const s of SALA_TRAMO.segments.filter(s=>s.type==='door')){const horizontal=Math.abs(s.a[1]-s.b[1])<1e-8;const dx=horizontal?0:-t/2,dy=horizontal?t/2:0;line([s.a[0]+dx,s.a[1]+dy,.005],[s.b[0]+dx,s.b[1]+dy,.005],B,'#886b45',1.5);}ctx.restore();}
 function raw(p,B){let x=p[0]-2.79,y=p[1]-1.2,z=p[2]-1.2,d=x*B.sa+y*B.ca;return [x*B.ca-y*B.sa,d*B.se-z*B.ce,d*B.ce+z*B.se]}
 function project(p,B){let a=raw(p,B);return [midX+a[0]*scale,midY+a[1]*scale,a[2]]}
 function path(pts,B){ctx.beginPath();pts.forEach((p,i)=>{let a=project(p,B);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.closePath()}
@@ -544,7 +543,7 @@ const CASITA_ROOMS=[{id:'cocina',name:'Cocina',description:'Bar · isla · anaqu
  {id:'addStove',type:'stove'},{id:'addFridge',type:'fridge'},{id:'addCab',type:'base-cabinet'},
  {id:'addUpper',type:'upper-cabinet'},{id:'addHood',type:'hood'},{id:'addSink',type:'sink'},
  {id:'addBarBase',type:'wine-bar'},{id:'addIsland',type:'island'},{id:'addBarCol',type:'bar-column'},{id:'addGlassPair',type:'glass-pair'}
-]}, {id:'sala-comedor',name:'Sala + comedor',description:'Estructura inicial · pared, puerta y pared',scene:'living',catalog:[]}];
+]}, {id:'sala-comedor',name:'Sala + comedor',description:'Estructura parcial · 3 paredes y 2 puertas',scene:'living',catalog:[]}];
 // Render the union of catalogs as distinct room sections; do not duplicate controls or
 // event handlers. Existing groups stay mounted so switching visibility preserves state.
 function renderSelectedCatalogs(){
