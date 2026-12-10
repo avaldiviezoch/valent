@@ -52,6 +52,9 @@ const $=id=>document.getElementById(id), rad=Math.PI/180;
 // Coordinates are the original interior face of the wall, x=width, y=depth from back, z=height.
 // Sala/comedor — tramo inicial en el mismo sistema de coordenadas de cocina.
 const SALA_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[0,2.28],"b":[-2,2.28]},{"type":"door","a":[-2,2.28],"b":[-2.9,2.28]},{"type":"wall","a":[-2.9,2.28],"b":[-3.5,2.28]},{"type":"door","a":[-3.5,2.28],"b":[-3.5,3.28]},{"type":"wall","a":[-3.5,3.28],"b":[-0.9,3.28]},{"type":"wall","a":[-0.9,3.28],"b":[-0.9,3.78]},{"type":"wall","a":[-0.9,3.78],"b":[1.45,3.78]},{"type":"wall","a":[1.45,3.78],"b":[1.45,5.58]},{"type":"wall","a":[1.45,5.58],"b":[2.05,5.58]},{"type":"column","a":[2.05,5.58],"b":[2.4,5.58],"depth":0.25,"profile":"u"},{"type":"wall","a":[2.4,5.58],"b":[5.9,5.58]},{"type":"column","a":[5.9,5.58],"b":[6.3,5.58],"depth":0.2,"profile":"u"},{"type":"wall","a":[6.3,5.58],"b":[9,5.58]},{"type":"wall","a":[9,5.58],"b":[9,3.27],"normal":[1,0]},{"type":"door","a":[9,3.27],"b":[9,2.37],"normal":[1,0],"hinge":"a","swing":[1,0]},{"type":"wall","a":[9,2.37],"b":[9,2.28],"normal":[1,0]},{"type":"wall","a":[9,2.28],"b":[8.55,2.28],"normal":[0,-1]},{"type":"door","a":[8.55,2.28],"b":[7.55,2.28],"normal":[0,-1],"hinge":"a","swing":[0,-1]},{"type":"wall","a":[7.55,2.28],"b":[7.35,2.28],"normal":[0,-1]},{"type":"door","a":[7.35,2.28],"b":[6.45,2.28],"normal":[0,-1],"hinge":"b","swing":[0,-1]},{"type":"wall","a":[6.45,2.28],"b":[5.58,2.28],"normal":[0,-1],"joinsKitchen":true}]};
+const BEDROOM_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[-3.5,5.48],"b":[-5.1,5.48],"normal":[0,1]},{"type":"wall","a":[-5.1,5.48],"b":[-5.1,5.33],"normal":[-1,0]},{"type":"wall","a":[-5.1,5.33],"b":[-5.45,5.33],"normal":[0,1]},{"type":"wall","a":[-5.45,5.33],"b":[-5.45,5.48],"normal":[1,0]},{"type":"wall","a":[-5.45,5.48],"b":[-7.55,5.48],"normal":[0,1]},{"type":"wall","a":[-7.55,5.48],"b":[-7.55,5.33],"normal":[-1,0]},{"type":"wall","a":[-7.55,5.33],"b":[-7.75,5.33],"normal":[0,1]},{"type":"wall","a":[-7.75,5.33],"b":[-7.75,2.23],"normal":[-1,0]},{"type":"wall","a":[-7.75,2.23],"b":[-7.55,2.23],"normal":[0,-1]},{"type":"wall","a":[-7.55,2.23],"b":[-7.55,2.08],"normal":[-1,0]},{"type":"wall","a":[-7.55,2.08],"b":[-5.35,2.08],"normal":[0,-1]},{"type":"wall","a":[-5.35,2.08],"b":[-5.35,2.28],"normal":[1,0]},{"type":"wall","a":[-5.35,2.28],"b":[-3.5,2.28],"normal":[0,-1]},{"type":"door","a":[-3.5,2.28],"b":[-3.5,3.28],"normal":[-1,0],"shared":true,"hinge":"b","swing":[-1,0]},{"type":"door","a":[-3.5,3.28],"b":[-3.5,4.18],"normal":[1,0],"hinge":"b","swing":[-1,0]},{"type":"wall","a":[-3.5,4.18],"b":[-3.5,5.48],"normal":[1,0]}]};
+const BEDROOM_FLOOR=[[-3.5,5.48],[-5.1,5.48],[-5.1,5.33],[-5.45,5.33],[-5.45,5.48],[-7.55,5.48],[-7.55,5.33],[-7.75,5.33],[-7.75,2.23],[-7.55,2.23],[-7.55,2.08],[-5.35,2.08],[-5.35,2.28],[-3.5,2.28],[-3.5,3.28],[-3.5,4.18]];
+function bedroomShown(){return document.body.dataset.bedroomVisible==='true';}
 function kitchenShown(){return document.body.dataset.kitchenVisible!=='false';}
 function livingShown(){return document.body.dataset.livingVisible==='true';}
 const H=2.4,T=.12, P=[[0,2.4],[0,0],[2.1,0],[2.1,.25],[2.45,.25],[2.45,0],[5.58,0],[5.58,2.28],[4.72,2.28]];
@@ -94,13 +97,14 @@ const bounds=[...P,...O,...FLOOR,[-.62,2.4],[6.1,2.4],[0,-.67],[5.58,-.67],[0,3.
 function basis(){let a=state.az*rad,e=state.el*rad;return {ca:Math.cos(a),sa:Math.sin(a),ce:Math.cos(e),se:Math.sin(e)}}
 // Connected orthogonal wall solids: union the footprints before generating faces.
 // Square corner closures, continuous U column profiles, and true door openings.
-function livingWallMesh(topView,kitchenVisible){
- const t=SALA_TRAMO.thickness,ht=SALA_TRAMO.height,dh=SALA_TRAMO.doorHeight;
+function livingWallMesh(topView,kitchenVisible,model=SALA_TRAMO,omitShared=false){
+ const t=model.thickness,ht=model.height,dh=model.doorHeight;
  const round=n=>Math.round(n*1e8)/1e8;
  const same=(a,b)=>Math.abs(a[0]-b[0])<1e-8&&Math.abs(a[1]-b[1])<1e-8;
  const edges=[];
  function edge(a,b,n,door=false,joinsKitchen=false){edges.push({a,b,n,door,joinsKitchen});}
- for(const s of SALA_TRAMO.segments){
+ for(const s of model.segments){
+  if(omitShared&&s.shared)continue;
   if(s.type==='column'){
    const a=s.a,b=s.b,d=s.depth,u=[a[0],a[1]-d],v=[b[0],b[1]-d];
    edge(a,u,[1,0]);edge(u,v,[0,1]);edge(v,b,[-1,0]);
@@ -175,33 +179,38 @@ function livingWallMesh(topView,kitchenVisible){
 }
 let livingMeshCache=new Map();
 function livingFaces(topView){const key=String(topView)+'|'+String(kitchenShown());if(!livingMeshCache.has(key))livingMeshCache.set(key,livingWallMesh(topView,kitchenShown()).faces);return livingMeshCache.get(key);}
+const bedroomMeshCache=new Map();
+function bedroomFaces(topView){const key=String(topView)+'|'+String(livingShown());if(!bedroomMeshCache.has(key))bedroomMeshCache.set(key,livingWallMesh(topView,false,BEDROOM_TRAMO,livingShown()).faces);return bedroomMeshCache.get(key);}
+function bedroomBounds(){const xs=BEDROOM_FLOOR.map(p=>p[0]),ys=BEDROOM_FLOOR.map(p=>p[1]),x1=Math.min(...xs)-.65,x2=Math.max(...xs)+.65,y1=Math.min(...ys)-.65,y2=Math.max(...ys)+.65;return [[x1,y1],[x1,y2],[x2,y1],[x2,y2]].flatMap(p=>[V(p,0),V(p,H)]);}
+function drawBedroomDimensions(B){for(const s of BEDROOM_TRAMO.segments){if(s.shared&&livingShown())continue;const len=Math.hypot(s.b[0]-s.a[0],s.b[1]-s.a[1]);const off=s.normal.map(v=>v*(len<.4?.22:.36));dim([...s.a,H],[...s.b,H],(s.type==='door'?'Puerta ':'')+len.toFixed(2)+' m',B,[...off,0]);}}
 function livingBounds(){const pts=SALA_TRAMO.segments.flatMap(s=>[s.a,s.b]);const x1=Math.min(...pts.map(p=>p[0]))-.7,x2=Math.max(...pts.map(p=>p[0]))+.3,y1=Math.min(...pts.map(p=>p[1]))-.8,y2=Math.max(...pts.map(p=>p[1]))+.8;return [[x1,y1],[x1,y2],[x2,y1],[x2,y2]].flatMap(p=>[V(p,0),V(p,H)]);}
 function drawLivingDimensions(B){const z=H;
  for(const s of SALA_TRAMO.segments){const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1];let n=Math.hypot(dx,dy).toFixed(2)+' m';if(s.type==='door')n='Puerta '+n;if(s.type==='column')n='Col. '+n;const off=Math.abs(dx)>1e-8?[0,dx<0?-.33:.35,0]:[-.45,0,0];dim([...s.a,z],[...s.b,z],n,B,off);if(s.type==='column')dim([s.b[0],s.b[1]-s.depth,z],[s.b[0],s.b[1],z],s.depth.toFixed(2)+' m',B,[.35,0,0]);}
  const first=SALA_TRAMO.segments[0].a,end=SALA_TRAMO.segments[2].b;dim([...first,z],[...end,z],'3.50 m',B,[0,-.66,0]);
 }
 // Semi-transparent orange-toned wood doors; preserve openings and depicted swing.
-function livingDoorLeaves(){
- const t=SALA_TRAMO.thickness;
- return SALA_TRAMO.segments.filter(s=>s.type==='door').map(s=>{
+function livingDoorLeaves(model=SALA_TRAMO,omitShared=false){
+ const t=model.thickness;
+ return model.segments.filter(s=>s.type==='door'&&!(omitShared&&s.shared)).map(s=>{
+  if(model===SALA_TRAMO&&s.a[0]===-3.5&&s.b[0]===-3.5&&s.a[1]===2.28&&s.b[1]===3.28)s={...s,hinge:'b',swing:[-1,0]};
   const horizontal=Math.abs(s.a[1]-s.b[1])<1e-8,off=s.normal?s.normal.map(v=>v*t/2):horizontal?[0,t/2]:[-t/2,0];
   const a=s.a.map((x,i)=>x+off[i]),b=s.b.map((x,i)=>x+off[i]),hinge=s.hinge==='b'?b:a,closed=s.hinge==='b'?a:b;
   const len=Math.hypot(b[0]-a[0],b[1]-a[1]),tip=s.swing?hinge.map((x,i)=>x+s.swing[i]*len):closed;
   return {hinge,tip,closed,len,open:!!s.swing};
  });
 }
-function livingDoorFaces(){
- const ht=SALA_TRAMO.doorHeight-.045,faces=[];
- for(const d of livingDoorLeaves()){
+function livingDoorFaces(model=SALA_TRAMO,omitShared=false){
+ const ht=model.doorHeight-.045,faces=[];
+ for(const d of livingDoorLeaves(model,omitShared)){
   const a=d.hinge,b=d.tip,n=[-(b[1]-a[1])/d.len,(b[0]-a[0])/d.len,0];
   const pts=[V(a,.025),V(b,.025),V(b,ht),V(a,ht)];
   for(const sign of [-1,1])faces.push({pts,normal:n.map(v=>v*sign),center:[(a[0]+b[0])/2,(a[1]+b[1])/2,ht/2],color:'rgba(196,119,57,.42)',stroke:'rgba(132,74,32,.82)',door:true,glass:true});
  }
  return faces;
 }
-function drawLivingOpening(B){
+function drawLivingOpening(B,model=SALA_TRAMO,omitShared=false){
  if(state.el<83)return;
- for(const d of livingDoorLeaves()){
+ for(const d of livingDoorLeaves(model,omitShared)){
   const a=d.hinge,b=d.tip,c=d.closed,z=.015,dx=(b[0]-a[0])/d.len,dy=(b[1]-a[1])/d.len;
   poly([[a[0]-dy*.018,a[1]+dx*.018,z],[b[0]-dy*.018,b[1]+dx*.018,z],[b[0]+dy*.018,b[1]-dx*.018,z],[a[0]+dy*.018,a[1]-dx*.018,z]],B,'rgba(196,119,57,.48)','#ab6a37');
   if(d.open){
@@ -521,13 +530,15 @@ function drawSharedFloor(points,B,outline=false){
  }
  lightSurface(floor,[0,0,1],B);
 }
-function draw(){if(!W||!HH)return;dimensionRects=[];syncDimensionUI();frameLights=kitchenShown()?lightSegments():[];ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,HH);let bg=ctx.createLinearGradient(0,0,0,HH);let mix=(a,b)=>'rgb('+a.map((x,i)=>Math.round(b[i]+(x-b[i])*state.ambient/100)).join(',')+')';bg.addColorStop(0,mix([244,244,240],[29,35,44]));bg.addColorStop(1,mix([229,231,225],[13,18,25]));ctx.fillStyle=bg;ctx.fillRect(0,0,W,HH);if(!kitchenShown()&&!livingShown())return;let B=basis(),points=[...(kitchenShown()?bounds:[]),...(livingShown()?livingBounds():[])].map(p=>raw(p,B)),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);scale=Math.min((W-32)/(x1-x0),(HH-62)/(y1-y0))*state.zoom;midX=W/2-(x0+x1)*scale/2;midY=HH/2-(y0+y1)*scale/2;
+function draw(){if(!W||!HH)return;dimensionRects=[];syncDimensionUI();frameLights=kitchenShown()?lightSegments():[];ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,HH);let bg=ctx.createLinearGradient(0,0,0,HH);let mix=(a,b)=>'rgb('+a.map((x,i)=>Math.round(b[i]+(x-b[i])*state.ambient/100)).join(',')+')';bg.addColorStop(0,mix([244,244,240],[29,35,44]));bg.addColorStop(1,mix([229,231,225],[13,18,25]));ctx.fillStyle=bg;ctx.fillRect(0,0,W,HH);if(!kitchenShown()&&!livingShown()&&!bedroomShown())return;let B=basis(),points=[...(kitchenShown()?bounds:[]),...(livingShown()?livingBounds():[]),...(bedroomShown()?bedroomBounds():[])].map(p=>raw(p,B)),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);scale=Math.min((W-32)/(x1-x0),(HH-62)/(y1-y0))*state.zoom;midX=W/2-(x0+x1)*scale/2;midY=HH/2-(y0+y1)*scale/2;
+ if(bedroomShown())drawSharedFloor(BEDROOM_FLOOR,B,false);
  if(livingShown())drawSharedFloor(livingFloorPolygon(!kitchenShown()),B,false);
  if(kitchenShown()){drawSharedFloor(FLOOR,B,!livingShown());
  for(let o of Object.values(objects)){let fp=footprint(o).map(p=>V(p,isSink(o)?o.z+.009:.002));if(!isUpper(o)&&!isSink(o)&&zbase(o)<.01)poly(fp,B,'rgba(0,0,0,.17)');if(o.id===activeId&&mode==='move'){let col=blocked?'#d7763c':'#39a9a1';ctx.save();ctx.setLineDash([5,3]);for(let i=0;i<fp.length;i++)line(fp[i],fp[(i+1)%fp.length],B,col,2);ctx.restore();}}
- }if(livingShown())drawLivingOpening(B);let camera=[B.sa*B.ce,B.ca*B.ce,B.se];let visible=[...(kitchenShown()?faces:[]),...Object.values(objects).filter(ownerVisible).flatMap(o=>[...equipmentFaces(o),...ledFaces(o)]),...contextObjectFaces(),...(livingShown()?[...livingFaces(state.el>=83),...(state.el>=83?[]:livingDoorFaces())]:[])].filter(f=>f.emissive||dot(f.normal,camera)>1e-7);rendered=[];for(let f of orderScene(visible,camera,B)){let shade=f.door?f.color:f.object?f.color:f.normal[2]?'#fdfcf8':f.normal[0]>.5?'#e0ded7':f.normal[0]<-.5?'#d7d5cd':f.color;if(f.context){ctx.save();ctx.globalAlpha=f.contextOpacity;poly(f.pts,B,shade,f.stroke||'#876747');drawFaceTexture(f,B);ctx.restore();continue;}poly(f.pts,B,shade,f.door||f.object?f.stroke:'#b8b8ae');drawFaceTexture(f,B);if(!f.emissive&&!f.glass)lightSurface(f.pts,f.normal,B,f.object);rendered.push({object:f.object,screen:f.pts.map(p=>project(p,B).slice(0,2))});}
+ }if(livingShown())drawLivingOpening(B);if(bedroomShown())drawLivingOpening(B,BEDROOM_TRAMO,livingShown());let camera=[B.sa*B.ce,B.ca*B.ce,B.se];let visible=[...(kitchenShown()?faces:[]),...Object.values(objects).filter(ownerVisible).flatMap(o=>[...equipmentFaces(o),...ledFaces(o)]),...contextObjectFaces(),...(livingShown()?[...livingFaces(state.el>=83),...(state.el>=83?[]:livingDoorFaces())]:[]),...(bedroomShown()?[...bedroomFaces(state.el>=83),...(state.el>=83?[]:livingDoorFaces(BEDROOM_TRAMO,livingShown()))]:[])].filter(f=>f.emissive||dot(f.normal,camera)>1e-7);rendered=[];for(let f of orderScene(visible,camera,B)){let shade=f.door?f.color:f.object?f.color:f.normal[2]?'#fdfcf8':f.normal[0]>.5?'#e0ded7':f.normal[0]<-.5?'#d7d5cd':f.color;if(f.context){ctx.save();ctx.globalAlpha=f.contextOpacity;poly(f.pts,B,shade,f.stroke||'#876747');drawFaceTexture(f,B);ctx.restore();continue;}poly(f.pts,B,shade,f.door||f.object?f.stroke:'#b8b8ae');drawFaceTexture(f,B);if(!f.emissive&&!f.glass)lightSurface(f.pts,f.normal,B,f.object);rendered.push({object:f.object,screen:f.pts.map(p=>project(p,B).slice(0,2))});}
  if(kitchenShown()&&active()&&mode==='move'&&!state.dims){let o=active(),pt=project([o.x,o.y,zbase(o)+spec(o).h+.06],B);ctx.font='600 11px system-ui';let label=blocked?'LÍMITE':spec(o).label;let ww=ctx.measureText(label).width+14;ctx.fillStyle=blocked?'#a94f29':'#315d58';ctx.fillRect(pt[0]-ww/2,pt[1]-10,ww,20);ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,pt[0],pt[1]);}
  if(state.dims&&livingShown())drawLivingDimensions(B);
+ if(state.dims&&bedroomShown())drawBedroomDimensions(B);
  if(state.dims&&kitchenShown()){let z=state.el>82?H:H;dim([0,0,z],[2.1,0,z],'2.10 m',B,[0,-.28,0]);dim([2.45,0,z],[5.58,0,z],'3.13 m',B,[0,-.28,0]);dim([0,0,z],[5.58,0,z],'5.58 m',B,[0,-.64,0]);dim([2.1,.25,z],[2.45,.25,z],'0.35 m',B,[0,.36,0]);if(state.el>18)dim([2.45,0,z],[2.45,.25,z],'0.25 m',B,[.32,0,0]);dim([0,0,z],[0,2.4,z],'2.40 m',B,[-.36,0,0]);dim([5.58,0,z],[5.58,2.28,z],'2.28 m',B,[.38,0,0]);dim([4.72,2.28,z],[5.58,2.28,z],'0.86 m',B,[0,.38,0]);if(state.view==='top'){dim([0,2.4,0],[0,3.4,0],'1.00 m',B,[-.36,0,0]);dim([5.58,2.28,0],[5.58,3.28,0],'1.00 m',B,[.38,0,0]);ctx.save();ctx.setLineDash([4,4]);line([0,2.4,H],[4.72,2.4,H],B,'#78827e',.8);ctx.restore();dim([4.72,2.28,H],[4.72,2.4,H],'12 cm',B,[-.38,0,0]);}if(state.el<83)dim([0,2.4,0],[0,2.4,H],'H 2.40 m',B,[-.55,.24,0]);drawObjectDimensions(B);}
 }
 // Compact dimension callouts: actual dimensions, not projected screen lengths.
@@ -673,7 +684,7 @@ const CASITA_ROOMS=[{id:'cocina',name:'Cocina',description:'Bar · isla · anaqu
  {id:'addStove',type:'stove'},{id:'addFridge',type:'fridge'},{id:'addCab',type:'base-cabinet'},
  {id:'addUpper',type:'upper-cabinet'},{id:'addHood',type:'hood'},{id:'addSink',type:'sink'},
  {id:'addBarBase',type:'wine-bar'},{id:'addIsland',type:'island'},{id:'addBarCol',type:'bar-column'},{id:'addGlassPair',type:'glass-pair'}
-]}, {id:'sala-comedor',name:'Sala + comedor',description:'Perímetro conectado a cocina · 14 paredes, 5 puertas y 2 columnas',scene:'living',catalog:[]}];
+]}, {id:'sala-comedor',name:'Sala + comedor',description:'Perímetro conectado a cocina · 14 paredes, 5 puertas y 2 columnas',scene:'living',catalog:[]},{id:'dormitorio-principal',name:'Dormitorio principal',description:'Estructura · piso SPC nogal · 13.97 m²',scene:'bedroom',catalog:[]}];
 // Render the union of catalogs as distinct room sections; do not duplicate controls or
 // event handlers. Existing groups stay mounted so switching visibility preserves state.
 function renderSelectedCatalogs(){
@@ -712,7 +723,7 @@ function setMultipleRooms(enabled){
 }
 function openRoomMenu(open){$('roomMenu').hidden=!open;$('roomToggle').setAttribute('aria-expanded',String(open));if(open&&document.body.classList.contains('panel-open'))toggleDrawer(false);}
 function renderRoomList(){const list=$('roomList');list.replaceChildren(...CASITA_ROOMS.map(r=>{const label=document.createElement('label');label.className='room-entry';const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=roomSelection.has(r.id);checkbox.dataset.room=r.id;const txt=document.createElement('span'),title=document.createElement('b'),desc=document.createElement('small');title.textContent=r.name;desc.textContent=r.description;txt.append(title,desc);label.append(checkbox,txt);checkbox.onchange=()=>selectRoom(r.id);return label;}));}
-function applyRoomSelection(){renderSelectedCatalogs();const all=$('roomsAll'),n=roomSelection.size;all.checked=n===CASITA_ROOMS.length;all.indeterminate=n>0&&!all.checked;$('roomCount').textContent=String(n);$('roomToggle').title=n===CASITA_ROOMS.length?'Toda la casa · '+n+' ambiente(s)':n+' ambiente(s) visible(s)';for(const input of $('roomList').querySelectorAll('input'))input.checked=roomSelection.has(input.dataset.room);const kitchenVisible=roomSelection.has('cocina'),livingVisible=roomSelection.has('sala-comedor');document.body.dataset.kitchenVisible=String(kitchenVisible);document.body.dataset.livingVisible=String(livingVisible);document.body.dataset.visibleRooms=[...roomSelection].join('|');if(activeId&&!active()){activeId=null;mode='orbit';dragObject=false;syncObject();}document.body.classList.toggle('no-rooms',!n);$('emptyRooms').hidden=!!n;$('panelToggle').disabled=!kitchenVisible;if(!kitchenVisible&&document.body.classList.contains('panel-open'))toggleDrawer(false);for(const b of $('roomQuickButtons').querySelectorAll('button')){const selected=roomSelection.has(b.dataset.roomQuick);b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));}
+function applyRoomSelection(){renderSelectedCatalogs();const all=$('roomsAll'),n=roomSelection.size;all.checked=n===CASITA_ROOMS.length;all.indeterminate=n>0&&!all.checked;$('roomCount').textContent=String(n);$('roomToggle').title=n===CASITA_ROOMS.length?'Toda la casa · '+n+' ambiente(s)':n+' ambiente(s) visible(s)';for(const input of $('roomList').querySelectorAll('input'))input.checked=roomSelection.has(input.dataset.room);const kitchenVisible=roomSelection.has('cocina'),livingVisible=roomSelection.has('sala-comedor');document.body.dataset.kitchenVisible=String(kitchenVisible);document.body.dataset.livingVisible=String(livingVisible);document.body.dataset.bedroomVisible=String(roomSelection.has('dormitorio-principal'));document.body.dataset.visibleRooms=[...roomSelection].join('|');if(activeId&&!active()){activeId=null;mode='orbit';dragObject=false;syncObject();}document.body.classList.toggle('no-rooms',!n);$('emptyRooms').hidden=!!n;$('panelToggle').disabled=!kitchenVisible;if(!kitchenVisible&&document.body.classList.contains('panel-open'))toggleDrawer(false);for(const b of $('roomQuickButtons').querySelectorAll('button')){const selected=roomSelection.has(b.dataset.roomQuick);b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));}
  const multi=$('multiRooms');multi.classList.toggle('active',multipleRooms);multi.setAttribute('aria-pressed',String(multipleRooms));multi.textContent=multipleRooms?'Múltiple':'Individual';multi.title=multipleRooms?'Modo múltiple: toca para seleccionar solo un ambiente':'Modo individual: toca para combinar ambientes';
  const allQuick=$('allRoomsQuick');allQuick.classList.toggle('active',all.checked);allQuick.setAttribute('aria-pressed',String(all.checked));resize();}
 function selectAllRooms(checked){roomSelection.clear();if(checked){multipleRooms=true;for(const r of CASITA_ROOMS)roomSelection.add(r.id);}applyRoomSelection();}
