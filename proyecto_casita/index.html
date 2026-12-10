@@ -50,7 +50,7 @@ const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id), rad=Math.PI/180;
 // Coordinates are the original interior face of the wall, x=width, y=depth from back, z=height.
 // Sala/comedor — tramo inicial en el mismo sistema de coordenadas de cocina.
-const SALA_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[0,2.28],"b":[-2,2.28]},{"type":"door","a":[-2,2.28],"b":[-2.9,2.28]},{"type":"wall","a":[-2.9,2.28],"b":[-3.5,2.28]},{"type":"door","a":[-3.5,2.28],"b":[-3.5,3.28]},{"type":"wall","a":[-3.5,3.28],"b":[-0.9,3.28]}]};
+const SALA_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[0,2.28],"b":[-2,2.28]},{"type":"door","a":[-2,2.28],"b":[-2.9,2.28]},{"type":"wall","a":[-2.9,2.28],"b":[-3.5,2.28]},{"type":"door","a":[-3.5,2.28],"b":[-3.5,3.28]},{"type":"wall","a":[-3.5,3.28],"b":[-0.9,3.28]},{"type":"wall","a":[-0.9,3.28],"b":[-0.9,3.78]},{"type":"wall","a":[-0.9,3.78],"b":[-3.25,3.78]},{"type":"wall","a":[-3.25,3.78],"b":[-3.25,5.58]}]};
 function kitchenShown(){return document.body.dataset.kitchenVisible!=='false';}
 function livingShown(){return document.body.dataset.livingVisible==='true';}
 const H=2.4,T=.12, P=[[0,2.4],[0,0],[2.1,0],[2.1,.25],[2.45,.25],[2.45,0],[5.58,0],[5.58,2.28],[4.72,2.28]];
@@ -543,7 +543,7 @@ const CASITA_ROOMS=[{id:'cocina',name:'Cocina',description:'Bar · isla · anaqu
  {id:'addStove',type:'stove'},{id:'addFridge',type:'fridge'},{id:'addCab',type:'base-cabinet'},
  {id:'addUpper',type:'upper-cabinet'},{id:'addHood',type:'hood'},{id:'addSink',type:'sink'},
  {id:'addBarBase',type:'wine-bar'},{id:'addIsland',type:'island'},{id:'addBarCol',type:'bar-column'},{id:'addGlassPair',type:'glass-pair'}
-]}, {id:'sala-comedor',name:'Sala + comedor',description:'Estructura parcial · 3 paredes y 2 puertas',scene:'living',catalog:[]}];
+]}, {id:'sala-comedor',name:'Sala + comedor',description:'Estructura parcial · 6 paredes y 2 puertas',scene:'living',catalog:[]}];
 // Render the union of catalogs as distinct room sections; do not duplicate controls or
 // event handlers. Existing groups stay mounted so switching visibility preserves state.
 function renderSelectedCatalogs(){
