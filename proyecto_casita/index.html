@@ -50,7 +50,7 @@ const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id), rad=Math.PI/180;
 // Coordinates are the original interior face of the wall, x=width, y=depth from back, z=height.
 // Sala/comedor — tramo inicial en el mismo sistema de coordenadas de cocina.
-const SALA_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[0,2.28],"b":[-2,2.28]},{"type":"door","a":[-2,2.28],"b":[-2.9,2.28]},{"type":"wall","a":[-2.9,2.28],"b":[-3.5,2.28]},{"type":"door","a":[-3.5,2.28],"b":[-3.5,3.28]},{"type":"wall","a":[-3.5,3.28],"b":[-0.9,3.28]},{"type":"wall","a":[-0.9,3.28],"b":[-0.9,3.78]},{"type":"wall","a":[-0.9,3.78],"b":[1.45,3.78]},{"type":"wall","a":[1.45,3.78],"b":[1.45,5.58]}]};
+const SALA_TRAMO={"thickness":0.12,"height":2.4,"doorHeight":2.1,"segments":[{"type":"wall","a":[0,2.28],"b":[-2,2.28]},{"type":"door","a":[-2,2.28],"b":[-2.9,2.28]},{"type":"wall","a":[-2.9,2.28],"b":[-3.5,2.28]},{"type":"door","a":[-3.5,2.28],"b":[-3.5,3.28]},{"type":"wall","a":[-3.5,3.28],"b":[-0.9,3.28]},{"type":"wall","a":[-0.9,3.28],"b":[-0.9,3.78]},{"type":"wall","a":[-0.9,3.78],"b":[1.45,3.78]},{"type":"wall","a":[1.45,3.78],"b":[1.45,5.58]},{"type":"wall","a":[1.45,5.58],"b":[2.05,5.58]},{"type":"column","a":[2.05,5.58],"b":[2.4,5.58],"depth":0.25}]};
 function kitchenShown(){return document.body.dataset.kitchenVisible!=='false';}
 function livingShown(){return document.body.dataset.livingVisible==='true';}
 const H=2.4,T=.12, P=[[0,2.4],[0,0],[2.1,0],[2.1,.25],[2.45,.25],[2.45,0],[5.58,0],[5.58,2.28],[4.72,2.28]];
@@ -104,7 +104,7 @@ function livingFaces(topView){
  for(const s of SALA_TRAMO.segments){
   if(s.type==='door'&&topView)continue;
   let x1=Math.min(s.a[0],s.b[0]),x2=Math.max(s.a[0],s.b[0]),y1=Math.min(s.a[1],s.b[1]),y2=Math.max(s.a[1],s.b[1]);
-  if(Math.abs(y2-y1)<1e-8){y2=y1+t;if(kitchenShown()&&x2===0)x2=-T;}
+  if(s.type==='column'){y2=y1+t;y1-=s.depth;}else if(Math.abs(y2-y1)<1e-8){y2=y1+t;if(kitchenShown()&&x2===0)x2=-T;}
   else if(Math.abs(x2-x1)<1e-8)x1=x2-t;
   wallBox(x1,x2,y1,y2,s.type==='door'?SALA_TRAMO.doorHeight:0,SALA_TRAMO.height);
  }
@@ -112,7 +112,7 @@ function livingFaces(topView){
 }
 function livingBounds(){const pts=SALA_TRAMO.segments.flatMap(s=>[s.a,s.b]);const x1=Math.min(...pts.map(p=>p[0]))-.7,x2=Math.max(...pts.map(p=>p[0]))+.3,y1=Math.min(...pts.map(p=>p[1]))-.8,y2=Math.max(...pts.map(p=>p[1]))+.8;return [[x1,y1],[x1,y2],[x2,y1],[x2,y2]].flatMap(p=>[V(p,0),V(p,H)]);}
 function drawLivingDimensions(B){const z=H;
- for(const s of SALA_TRAMO.segments){const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1];let n=Math.hypot(dx,dy).toFixed(2)+' m';if(s.type==='door')n='Puerta '+n;const off=Math.abs(dx)>1e-8?[0,dx<0?-.33:.35,0]:[-.45,0,0];dim([...s.a,z],[...s.b,z],n,B,off);}
+ for(const s of SALA_TRAMO.segments){const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1];let n=Math.hypot(dx,dy).toFixed(2)+' m';if(s.type==='door')n='Puerta '+n;if(s.type==='column')n='Col. '+n;const off=Math.abs(dx)>1e-8?[0,dx<0?-.33:.35,0]:[-.45,0,0];dim([...s.a,z],[...s.b,z],n,B,off);if(s.type==='column')dim([s.b[0],s.b[1]-s.depth,z],[s.b[0],s.b[1],z],s.depth.toFixed(2)+' m',B,[.35,0,0]);}
  const first=SALA_TRAMO.segments[0].a,end=SALA_TRAMO.segments[2].b;dim([...first,z],[...end,z],'3.50 m',B,[0,-.66,0]);
 }
 function drawLivingOpening(B){if(state.el<83)return;const t=SALA_TRAMO.thickness;ctx.save();ctx.setLineDash([4,3]);for(const s of SALA_TRAMO.segments.filter(s=>s.type==='door')){const horizontal=Math.abs(s.a[1]-s.b[1])<1e-8;const dx=horizontal?0:-t/2,dy=horizontal?t/2:0;line([s.a[0]+dx,s.a[1]+dy,.005],[s.b[0]+dx,s.b[1]+dy,.005],B,'#886b45',1.5);}ctx.restore();}
@@ -543,7 +543,7 @@ const CASITA_ROOMS=[{id:'cocina',name:'Cocina',description:'Bar · isla · anaqu
  {id:'addStove',type:'stove'},{id:'addFridge',type:'fridge'},{id:'addCab',type:'base-cabinet'},
  {id:'addUpper',type:'upper-cabinet'},{id:'addHood',type:'hood'},{id:'addSink',type:'sink'},
  {id:'addBarBase',type:'wine-bar'},{id:'addIsland',type:'island'},{id:'addBarCol',type:'bar-column'},{id:'addGlassPair',type:'glass-pair'}
-]}, {id:'sala-comedor',name:'Sala + comedor',description:'Estructura parcial · 6 paredes y 2 puertas',scene:'living',catalog:[]}];
+]}, {id:'sala-comedor',name:'Sala + comedor',description:'Estructura parcial · 7 paredes, 2 puertas y 1 columna',scene:'living',catalog:[]}];
 // Render the union of catalogs as distinct room sections; do not duplicate controls or
 // event handlers. Existing groups stay mounted so switching visibility preserves state.
 function renderSelectedCatalogs(){
