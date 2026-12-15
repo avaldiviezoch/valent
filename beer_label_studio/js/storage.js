@@ -1,6 +1,6 @@
 'use strict';
 BLS.storage = {
- list(){try{return JSON.parse(localStorage.getItem('bls-projects')||'[]')}catch{return[]}},
+ list(){try{return JSON.parse(localStorage.getItem('bls-projects')||'[]').map(p=>{if(p.template==='pilsen'&&p.bg==='#007a3d')p.bg='#16813a';return p})}catch{return[]}},
  save(p){p.updated=Date.now();const list=this.list(),i=list.findIndex(x=>x.id===p.id);if(i>=0)list[i]=BLS.clone(p);else list.push(BLS.clone(p));localStorage.setItem('bls-projects',JSON.stringify(list));localStorage.setItem('bls-last',p.id)},
  load(){const list=this.list();return list.find(x=>x.id===localStorage.getItem('bls-last'))||list[0]||BLS.newProject()},
  remove(id){localStorage.setItem('bls-projects',JSON.stringify(this.list().filter(x=>x.id!==id)))},

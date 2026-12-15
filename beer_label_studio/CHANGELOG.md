@@ -1,5 +1,10 @@
 # Historial
 
+## 1.0.3 · 2026-12-15
+
+- Paleta Pilsen con verde de tinta, dorado mate y plateados neutros; geometrías y reflejos con menor contraste para un acabado más natural.
+- Los proyectos con el verde predeterminado anterior adoptan el nuevo tono al abrirse; se conservan los colores personalizados y la composición.
+
 ## 1.0.2 · 2026-12-15
 
 - Las fuentes se incrustan después de medir y retirar el SVG del documento. Se conserva la exportación autónoma y se evita volver a registrar las fuentes en la interfaz durante cada etiqueta de un lote.
