@@ -1,5 +1,9 @@
 # Historial
 
+## 1.0.2 · 2026-12-15
+
+- Las fuentes se incrustan después de medir y retirar el SVG del documento. Se conserva la exportación autónoma y se evita volver a registrar las fuentes en la interfaz durante cada etiqueta de un lote.
+
 ## 1.0.1 · 2026-12-15
 
 - Elevación central redondeada en el borde superior de Pilsen, con hombros rectos como la referencia. Se conservan los textos, colores, posiciones y dimensiones; el contorno se aplica también al corte, las guías y las exportaciones.
