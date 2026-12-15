@@ -1,0 +1,19 @@
+# Historial
+
+## 1.0.1 · 2026-12-15
+
+- Elevación central redondeada en el borde superior de Pilsen, con hombros rectos como la referencia. Se conservan los textos, colores, posiciones y dimensiones; el contorno se aplica también al corte, las guías y las exportaciones.
+
+## 1.0.0 · 2026-12-15
+
+- Primera versión integrada, estática y sin backend.
+- Dos composiciones vectoriales y seis presets físicos configurables.
+- Ajuste medido de nombres, controles de texto y ornamentos, arrastre, escala, rotación, zoom y temas.
+- Importación Excel/CSV, tarjetas editables, copias, búsqueda y exportación ZIP con progreso.
+- Exportación PNG con pHYs/CRC y SVG con fuentes locales incrustadas; funcionamiento por archivo local.
+- Distribución de hojas sin reducción, rotación, marcas, vista previa, PNG y PDF.
+- Proyectos locales, autoguardado, JSON, duplicación, deshacer y rehacer.
+- Vista de botella ilustrada independiente de la exportación.
+- Corrección de renderizados concurrentes de tarjetas y proporciones de corona.
+
+Los límites de esta versión y los refinamientos pendientes se describen en README.md.
